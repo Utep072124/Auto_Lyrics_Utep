@@ -25,7 +25,11 @@
       --tag-web: #047857;
       --tag-web-bg: #d1fae5;
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
     body {
       background: var(--bg);
       color: var(--text-dark);
@@ -55,6 +59,7 @@
     }
     input {
       flex: 1;
+      min-width: 0;
       padding: 10px 14px;
       border-radius: 10px;
       border: 1.5px solid var(--border);
@@ -83,6 +88,7 @@
       font-size: 12px;
       cursor: pointer;
       transition: all 0.15s ease;
+      flex-shrink: 0;
     }
     select:hover, button:hover {
       background: #f1f5f9;
@@ -150,6 +156,7 @@
       text-transform: uppercase;
       background: #e0f2fe;
       color: #0369a1;
+      white-space: nowrap;
     }
     .badge.cover {
       background: var(--tag-cover-bg);
@@ -314,7 +321,7 @@
 </head>
 <body>
 
-  <button id="exit-fs-btn">✕ Exit Full Screen</button>
+  <button id="exit-fs-btn" type="button">✕ Exit Full Screen</button>
 
   <div class="top-bar">
     <div class="search-row">
@@ -323,8 +330,8 @@
         <option value="en-US">EN</option>
         <option value="fil-PH">PH/TL</option>
       </select>
-      <button id="search-btn" class="primary">Search</button>
-      <button id="mic-btn">Mic Off</button>
+      <button id="search-btn" class="primary" type="button">Search</button>
+      <button id="mic-btn" type="button">Mic Off</button>
     </div>
 
     <div id="results-scroll" class="results-scroll"></div>
@@ -333,7 +340,7 @@
   <main id="portrait-stage">
     <div class="song-header">
       <h2 id="header-title">Universal Web Lyric Stage</h2>
-      <p id="header-artist">Searches global catalogs + lyric sites & auto-fits to portrait view</p>
+      <p id="header-artist">Searches global catalogs + lyric sites &amp; auto-fits to portrait view</p>
     </div>
     <div id="lyrics-box">
       <div class="lyric-line active">Type any song title, cover artist, or lyric line above.</div>
@@ -351,9 +358,20 @@
       databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
       projectId: "YOUR_PROJECT"
     };
-    const app = initializeApp(firebaseConfig);
-    const db = getDatabase(app);
-    const roomRef = ref(db, "karaoke_session/default_room");
+
+    let db = null;
+    let roomRef = null;
+    const hasFirebaseConfig = !firebaseConfig.apiKey.startsWith("YOUR_");
+
+    if (hasFirebaseConfig) {
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getDatabase(app);
+        roomRef = ref(db, "karaoke_session/default_room");
+      } catch (err) {
+        console.warn("Firebase init skipped:", err);
+      }
+    }
 
     let lyricLines = [];
     let currentTitle = "";
@@ -370,14 +388,23 @@
     const micBtn = document.getElementById("mic-btn");
     const exitFsBtn = document.getElementById("exit-fs-btn");
 
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
     // 1. MULTI-CATALOG SEARCH
     async function universalSearch(query) {
-      if (!query.trim()) return;
-      resultsScroll.innerHTML = `<div class="index-card"><div class="result-title">Searching web & catalogs...</div></div>`;
+      const trimmed = query.trim();
+      if (!trimmed) return;
+      resultsScroll.innerHTML = `<div class="index-card"><div class="result-title">Searching web &amp; catalogs...</div></div>`;
 
       const [itunesRes, lrcRes] = await Promise.allSettled([
-        fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=20`).then(r => r.json()),
-        fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(query)}`).then(r => r.json())
+        fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(trimmed)}&entity=song&limit=20`).then(r => r.json()),
+        fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(trimmed)}`).then(r => r.json())
       ]);
 
       const combined = [];
@@ -385,13 +412,14 @@
 
       if (lrcRes.status === "fulfilled" && Array.isArray(lrcRes.value)) {
         lrcRes.value.forEach(t => {
-          if (!t.plainLyrics) return;
-          const key = `${t.trackName.toLowerCase()}|${t.artistName.toLowerCase()}`;
+          if (!t.plainLyrics || !t.trackName) return;
+          const artistName = t.artistName || "Unknown Artist";
+          const key = `${t.trackName.toLowerCase()}|${artistName.toLowerCase()}`;
           if (!seen.has(key)) {
             seen.add(key);
             combined.push({
               title: t.trackName,
-              artist: t.artistName,
+              artist: artistName,
               source: "LRCLIB",
               versionType: detectVersionType(t.trackName, t.albumName || ""),
               preloadedLyrics: t.plainLyrics
@@ -402,12 +430,14 @@
 
       if (itunesRes.status === "fulfilled" && Array.isArray(itunesRes.value.results)) {
         itunesRes.value.results.forEach(item => {
-          const key = `${item.trackName.toLowerCase()}|${item.artistName.toLowerCase()}`;
+          if (!item.trackName) return;
+          const artistName = item.artistName || "Unknown Artist";
+          const key = `${item.trackName.toLowerCase()}|${artistName.toLowerCase()}`;
           if (!seen.has(key)) {
             seen.add(key);
             combined.push({
               title: item.trackName,
-              artist: item.artistName,
+              artist: artistName,
               source: "Web/Catalog",
               versionType: detectVersionType(item.trackName, item.collectionName || ""),
               preloadedLyrics: null
@@ -416,7 +446,7 @@
         });
       }
 
-      renderIndexCards(combined, query);
+      renderIndexCards(combined, trimmed);
     }
 
     function detectVersionType(title, album) {
@@ -433,16 +463,18 @@
       resultsScroll.innerHTML = "";
 
       const fsCard = document.createElement("button");
+      fsCard.type = "button";
       fsCard.className = "action-card fullscreen-card";
       fsCard.innerHTML = `<strong>⛶ Full Screen</strong><span>Portrait Stage</span>`;
       fsCard.onclick = enterFullScreen;
       resultsScroll.appendChild(fsCard);
 
       const googleCard = document.createElement("button");
+      googleCard.type = "button";
       googleCard.className = "action-card google-card";
       googleCard.innerHTML = `<strong>G Web Search</strong><span>More Sites</span>`;
       googleCard.onclick = () => {
-        window.open(`https://www.google.com/search?q=${encodeURIComponent(rawQuery + " lyrics")}`, "_blank");
+        window.open(`https://www.google.com/search?q=${encodeURIComponent(rawQuery + " lyrics")}`, "_blank", "noopener,noreferrer");
       };
       resultsScroll.appendChild(googleCard);
 
@@ -454,25 +486,30 @@
         return;
       }
 
+      let firstCard = null;
       items.forEach((item, idx) => {
         const isCover = item.versionType !== "Original / Version";
         const card = document.createElement("div");
         card.className = "index-card";
         card.innerHTML = `
           <div class="card-meta">
-            <span class="badge ${isCover ? "cover" : ""}">#${idx + 1} ${item.versionType}</span>
-            <span class="badge source">${item.source}</span>
+            <span class="badge ${isCover ? "cover" : ""}">#${idx + 1} ${escapeHtml(item.versionType)}</span>
+            <span class="badge source">${escapeHtml(item.source)}</span>
           </div>
-          <div class="result-title">${item.title}</div>
-          <div class="result-artist">By ${item.artist}</div>
+          <div class="result-title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div>
+          <div class="result-artist" title="${escapeHtml(item.artist)}">By ${escapeHtml(item.artist)}</div>
         `;
         card.onclick = () => loadTrackLyrics(item, card);
         resultsScroll.appendChild(card);
 
         if (idx === 0) {
-          loadTrackLyrics(item, card);
+          firstCard = card;
         }
       });
+
+      if (firstCard) {
+        loadTrackLyrics(items[0], firstCard);
+      }
     }
 
     // 2. MULTI-SOURCE LYRIC FETCHER
@@ -517,7 +554,7 @@
         try {
           const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(cleanTitle)}`);
           const list = await res.json();
-          const match = list.find(t => t.plainLyrics);
+          const match = Array.isArray(list) ? list.find(t => t.plainLyrics) : null;
           if (match) {
             rawLyrics = match.plainLyrics;
             foundSource = `Original Lyrics (${match.artistName})`;
@@ -527,12 +564,16 @@
 
       if (!rawLyrics) {
         headerArtist.textContent = `No auto-lyrics found on servers for "${item.artist}". Tap "G Web Search" above.`;
+        lyricsBox.style.display = "flex";
+        lyricsBox.style.flexDirection = "column";
+        lyricsBox.style.justifyContent = "center";
+        lyricsBox.style.fontSize = "18px";
         lyricsBox.innerHTML = `<div class="lyric-line active">Lyrics not indexed for this cover. Try another card or search via Google.</div>`;
         return;
       }
 
       const lines = rawLyrics
-        .split("\n")
+        .split(/\r?\n/)
         .map(l => l.trim())
         .filter(l => l && !l.startsWith("Paroles de la chanson"));
 
@@ -543,61 +584,101 @@
 
       renderAndAutoFitLyrics();
 
-      set(roomRef, {
-        title: currentTitle,
-        artist: currentArtist,
-        lines,
-        activeIndex: 0,
-        updatedAt: Date.now()
-      }).catch(() => {});
+      if (roomRef) {
+        set(roomRef, {
+          title: currentTitle,
+          artist: currentArtist,
+          lines,
+          activeIndex: 0,
+          updatedAt: Date.now()
+        }).catch(() => {});
+      }
     }
 
     // 3. FIREBASE REALTIME SYNC
-    onValue(roomRef, (snapshot) => {
-      const data = snapshot.val();
-      if (!data || !data.lines) return;
+    if (roomRef) {
+      onValue(roomRef, (snapshot) => {
+        const data = snapshot.val();
+        if (!data || !Array.isArray(data.lines) || !data.lines.length) return;
 
-      const songChanged = JSON.stringify(data.lines) !== JSON.stringify(lyricLines);
-      currentTitle = data.title || "Untitled";
-      currentArtist = data.artist || "";
-      lyricLines = data.lines;
-      activeIndex = data.activeIndex || 0;
+        const songChanged = JSON.stringify(data.lines) !== JSON.stringify(lyricLines);
+        currentTitle = data.title || "Untitled";
+        currentArtist = data.artist || "";
+        lyricLines = data.lines;
+        activeIndex = Math.min(Math.max(data.activeIndex || 0, 0), lyricLines.length - 1);
 
-      if (songChanged) {
-        renderAndAutoFitLyrics();
-      } else {
-        updateHighlight();
-      }
-    });
+        if (songChanged) {
+          renderAndAutoFitLyrics();
+        } else {
+          updateHighlight();
+        }
+      });
+    }
 
-    // 4. AUTO-FIT FONTS & TEMPLATE TO PORTRAIT AREA
+    // 4. AUTO-FIT FONTS & COLUMN-FIRST TEMPLATE TO PORTRAIT AREA
     function renderAndAutoFitLyrics() {
       headerTitle.textContent = currentTitle;
       headerArtist.textContent = currentArtist;
       lyricsBox.innerHTML = "";
 
       const useTwoCols = lyricLines.length > 28;
-      lyricsBox.style.display = useTwoCols ? "grid" : "flex";
-      lyricsBox.style.gridTemplateColumns = useTwoCols ? "1fr 1fr" : "none";
-      lyricsBox.style.gap = useTwoCols ? "4px 16px" : "0";
 
-      lyricLines.forEach((text, i) => {
-        const div = document.createElement("div");
-        div.className = "lyric-line";
-        div.textContent = text;
-        div.onclick = () => setActiveLine(i);
-        lyricsBox.appendChild(div);
-      });
+      if (!useTwoCols) {
+        lyricsBox.style.display = "flex";
+        lyricsBox.style.flexDirection = "column";
+        lyricsBox.style.justifyContent = "space-between";
+        lyricsBox.style.gap = "0";
+
+        lyricLines.forEach((text, i) => {
+          const div = document.createElement("div");
+          div.className = "lyric-line";
+          div.dataset.index = String(i);
+          div.textContent = text;
+          div.onclick = () => setActiveLine(i);
+          lyricsBox.appendChild(div);
+        });
+      } else {
+        const mid = Math.ceil(lyricLines.length / 2);
+        lyricsBox.style.display = "grid";
+        lyricsBox.style.gridTemplateColumns = "1fr 1fr";
+        lyricsBox.style.gap = "0 16px";
+        lyricsBox.style.alignItems = "stretch";
+
+        const leftCol = document.createElement("div");
+        const rightCol = document.createElement("div");
+
+        [leftCol, rightCol].forEach((col) => {
+          col.style.display = "flex";
+          col.style.flexDirection = "column";
+          col.style.justifyContent = "space-between";
+        });
+
+        lyricLines.forEach((text, i) => {
+          const div = document.createElement("div");
+          div.className = "lyric-line";
+          div.dataset.index = String(i);
+          div.textContent = text;
+          div.onclick = () => setActiveLine(i);
+          if (i < mid) {
+            leftCol.appendChild(div);
+          } else {
+            rightCol.appendChild(div);
+          }
+        });
+
+        lyricsBox.appendChild(leftCol);
+        lyricsBox.appendChild(rightCol);
+      }
 
       let min = 9, max = 44, best = 15;
       while (min <= max) {
-        const mid = Math.floor((min + max) / 2);
-        lyricsBox.style.fontSize = `${mid}px`;
+        const midFont = Math.floor((min + max) / 2);
+        lyricsBox.style.fontSize = `${midFont}px`;
         if (lyricsBox.scrollHeight <= lyricsBox.clientHeight && lyricsBox.scrollWidth <= lyricsBox.clientWidth) {
-          best = mid;
-          min = mid + 1;
+          best = midFont;
+          min = midFont + 1;
         } else {
-          max = mid - 1;
+          max = midFont - 1;
         }
       }
       lyricsBox.style.fontSize = `${best}px`;
@@ -606,7 +687,8 @@
 
     function updateHighlight() {
       const nodes = lyricsBox.querySelectorAll(".lyric-line");
-      nodes.forEach((node, idx) => {
+      nodes.forEach((node) => {
+        const idx = Number(node.dataset.index);
         node.classList.toggle("active", idx === activeIndex);
         node.classList.toggle("past", idx < activeIndex);
       });
@@ -616,7 +698,9 @@
       if (idx < 0 || idx >= lyricLines.length || idx === activeIndex) return;
       activeIndex = idx;
       updateHighlight();
-      set(ref(db, "karaoke_session/default_room/activeIndex"), idx).catch(() => {});
+      if (db) {
+        set(ref(db, "karaoke_session/default_room/activeIndex"), idx).catch(() => {});
+      }
     }
 
     // 5. FULL-SCREEN STAGE MODE
@@ -669,31 +753,38 @@
       };
 
       recognition.onend = () => {
-        if (isListening) recognition.start();
+        if (isListening) {
+          try { recognition.start(); } catch (_) {}
+        }
       };
     }
 
     function normalize(str) {
-      return str.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim();
+      return str.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
     }
 
     function matchSpokenToLyric(spokenText) {
       if (!lyricLines.length) return;
-      const spokenWords = normalize(spokenText).split(/\s+/).filter(w => w.length > 2);
+      const spokenWords = normalize(spokenText).split(" ").filter(Boolean);
       if (!spokenWords.length) return;
 
-      const searchEnd = Math.min(lyricLines.length - 1, activeIndex + 6);
+      const spokenSet = new Set(spokenWords);
+      const searchEnd = Math.min(lyricLines.length - 1, activeIndex + 10);
       let bestIdx = activeIndex;
       let bestScore = 0;
 
       for (let i = activeIndex; i <= searchEnd; i++) {
-        const lineWords = normalize(lyricLines[i]).split(/\s+/);
+        const lineWords = normalize(lyricLines[i]).split(" ").filter(Boolean);
+        if (!lineWords.length) continue;
+
         let hits = 0;
-        spokenWords.forEach(w => {
-          if (lineWords.includes(w)) hits++;
+        lineWords.forEach(w => {
+          if (spokenSet.has(w)) hits++;
         });
-        const score = hits / Math.max(lineWords.length, 1);
-        if (score > bestScore && score >= 0.35) {
+
+        const coverage = hits / lineWords.length;
+        const score = hits + coverage;
+        if (score > bestScore && (hits >= 2 || coverage >= 0.5)) {
           bestScore = score;
           bestIdx = i;
         }
@@ -709,9 +800,13 @@
       isListening = !isListening;
       if (isListening) {
         recognition.lang = langSelect.value;
-        recognition.start();
-        micBtn.textContent = "Listening...";
-        micBtn.classList.add("listening");
+        try {
+          recognition.start();
+          micBtn.textContent = "Listening...";
+          micBtn.classList.add("listening");
+        } catch (_) {
+          isListening = false;
+        }
       } else {
         recognition.stop();
         micBtn.textContent = "Mic Off";
