@@ -4,21 +4,32 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Universal Web Lyric Teleprompter</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
-      --bg: #0b0d12;
-      --card: #151922;
-      --text: #8b95a7;
-      --active: #ffffff;
-      --accent: #38bdf8;
-      --tag-cover: #f59e0b;
-      --tag-web: #10b981;
+      --bg: #f4f6f9;
+      --stage-bg: #ffffff;
+      --card: #ffffff;
+      --card-hover: #eff6ff;
+      --border: #cbd5e1;
+      --text-muted: #475569;
+      --text-dark: #0f172a;
+      --accent: #0284c7;
+      --accent-dark: #0369a1;
+      --active-bg: #dbeafe;
+      --active-border: #2563eb;
+      --tag-cover: #b45309;
+      --tag-cover-bg: #fef3c7;
+      --tag-web: #047857;
+      --tag-web-bg: #d1fae5;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
       background: var(--bg);
-      color: var(--active);
-      font-family: system-ui, -apple-system, sans-serif;
+      color: var(--text-dark);
+      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
       height: 100dvh;
       display: flex;
       flex-direction: column;
@@ -27,47 +38,70 @@
 
     /* Top Search & Control Bar */
     .top-bar {
-      padding: 10px 12px;
+      padding: 10px 14px;
       background: var(--card);
-      border-bottom: 1px solid #252b38;
+      border-bottom: 1px solid var(--border);
+      box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
       z-index: 20;
     }
     body.is-fullscreen .top-bar { display: none; }
 
     .search-row {
       display: flex;
-      gap: 6px;
+      gap: 8px;
       align-items: center;
+      max-width: 900px;
+      margin: 0 auto;
     }
     input {
       flex: 1;
-      padding: 10px 12px;
-      border-radius: 8px;
-      border: 1px solid #2e3646;
-      background: #0b0d12;
-      color: #fff;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #f8fafc;
+      color: var(--text-dark);
+      font-family: inherit;
       font-size: 14px;
+      font-weight: 500;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
     }
+    input:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+    input::placeholder { color: #94a3b8; }
+
     select, button {
-      padding: 10px 11px;
-      border-radius: 8px;
-      border: 1px solid #2e3646;
-      background: #1e2430;
-      color: #fff;
-      font-weight: 600;
+      padding: 10px 13px;
+      border-radius: 10px;
+      border: 1.5px solid var(--border);
+      background: #ffffff;
+      color: var(--text-dark);
+      font-family: inherit;
+      font-weight: 700;
       font-size: 12px;
       cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    select:hover, button:hover {
+      background: #f1f5f9;
+      border-color: #94a3b8;
     }
     button.primary {
       background: var(--accent);
-      color: #000;
-      border: none;
-      font-weight: 700;
+      color: #ffffff;
+      border-color: var(--accent);
+    }
+    button.primary:hover {
+      background: var(--accent-dark);
+      border-color: var(--accent-dark);
     }
     button.listening {
-      background: #ef4444;
-      color: #fff;
-      border: none;
+      background: #dc2626;
+      color: #ffffff;
+      border-color: #dc2626;
+      box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
     }
 
     /* Horizontal Index Scroll Bar */
@@ -81,20 +115,25 @@
     }
     .index-card {
       flex: 0 0 auto;
-      background: #1e2430;
+      background: #ffffff;
       padding: 8px 12px;
       border-radius: 10px;
       cursor: pointer;
-      border: 1.5px solid #2c3444;
-      width: 210px;
+      border: 1.5px solid var(--border);
+      width: 215px;
       display: flex;
       flex-direction: column;
       justify-content: space-between;
-      transition: border-color 0.15s, background 0.15s;
+      transition: all 0.15s ease;
     }
-    .index-card:hover, .index-card.selected {
+    .index-card:hover {
       border-color: var(--accent);
-      background: #18283b;
+      background: var(--card-hover);
+    }
+    .index-card.selected {
+      border-color: var(--active-border);
+      background: #eff6ff;
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.14);
     }
     .card-meta {
       display: flex;
@@ -107,29 +146,31 @@
       font-size: 9px;
       font-weight: 800;
       padding: 2px 6px;
-      border-radius: 4px;
+      border-radius: 5px;
       text-transform: uppercase;
-      background: rgba(56, 189, 248, 0.15);
-      color: var(--accent);
+      background: #e0f2fe;
+      color: #0369a1;
     }
     .badge.cover {
-      background: rgba(245, 158, 11, 0.18);
+      background: var(--tag-cover-bg);
       color: var(--tag-cover);
     }
     .badge.source {
-      background: rgba(16, 185, 129, 0.15);
+      background: var(--tag-web-bg);
       color: var(--tag-web);
     }
     .result-title {
-      font-weight: 700;
+      font-weight: 800;
       font-size: 13px;
+      color: var(--text-dark);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .result-artist {
       font-size: 11px;
-      color: var(--text);
+      font-weight: 600;
+      color: var(--text-muted);
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
@@ -141,53 +182,77 @@
       padding: 8px 14px;
       border-radius: 10px;
       cursor: pointer;
-      border: none;
       display: flex;
       flex-direction: column;
       justify-content: center;
       align-items: center;
       text-align: center;
-      min-width: 115px;
-      color: #fff;
+      min-width: 118px;
     }
     .fullscreen-card {
-      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+      background: linear-gradient(135deg, #0284c7, #2563eb);
+      color: #ffffff;
+      border: none;
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
+    }
+    .fullscreen-card:hover {
+      background: linear-gradient(135deg, #0369a1, #1d4ed8);
     }
     .google-card {
-      background: #262e3d;
-      border: 1px solid #3b465c;
+      background: #f8fafc;
+      border: 1.5px solid var(--border);
+      color: var(--text-dark);
     }
-    .action-card strong { font-size: 12px; }
-    .action-card span { font-size: 10px; opacity: 0.85; margin-top: 2px; }
+    .google-card:hover {
+      background: #e2e8f0;
+    }
+    .action-card strong { font-size: 12px; font-weight: 800; }
+    .action-card span { font-size: 10px; opacity: 0.9; margin-top: 2px; font-weight: 600; }
 
     /* Portrait Template Stage */
     #portrait-stage {
       flex: 1;
       width: 100%;
-      max-width: 580px;
-      margin: 0 auto;
-      padding: 12px 16px;
+      max-width: 720px;
+      margin: 8px auto;
+      padding: 14px 20px;
+      background: var(--stage-bg);
+      border: 1px solid #e2e8f0;
+      border-radius: 14px;
+      box-shadow: 0 4px 20px rgba(15, 23, 42, 0.05);
       display: flex;
       flex-direction: column;
       overflow: hidden;
     }
+    body.is-fullscreen #portrait-stage {
+      margin: 0 auto;
+      border: none;
+      border-radius: 0;
+      box-shadow: none;
+      max-width: 820px;
+    }
+
     .song-header {
       text-align: center;
-      padding-bottom: 6px;
-      margin-bottom: 6px;
-      border-bottom: 1px solid #1e2430;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
+      border-bottom: 2px solid #e2e8f0;
       flex-shrink: 0;
     }
     .song-header h2 {
-      font-size: 15px;
-      color: var(--accent);
+      font-size: 18px;
+      font-weight: 800;
+      color: var(--accent-dark);
+      letter-spacing: -0.01em;
       white-space: nowrap;
       overflow: hidden;
       text-overflow: ellipsis;
     }
     .song-header p {
-      font-size: 11px;
-      color: var(--text);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-top: 2px;
     }
 
     #lyrics-box {
@@ -200,21 +265,30 @@
       overflow: hidden;
     }
     .lyric-line {
-      color: var(--text);
+      color: #1e293b;
       font-weight: 600;
-      line-height: 1.22;
-      padding: 2px 6px;
-      border-radius: 6px;
+      line-height: 1.26;
+      letter-spacing: -0.01em;
+      padding: 3px 8px;
+      border-radius: 8px;
       cursor: pointer;
-      transition: color 0.15s ease, transform 0.15s ease;
+      transition: all 0.15s ease;
+    }
+    .lyric-line:hover {
+      background: #f1f5f9;
     }
     .lyric-line.active {
-      color: var(--active);
-      background: rgba(56, 189, 248, 0.18);
+      color: #0f172a;
+      font-weight: 800;
+      background: var(--active-bg);
+      border: 1.5px solid #93c5fd;
       transform: scale(1.02);
-      text-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
+      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.16);
     }
-    .lyric-line.past { opacity: 0.42; }
+    .lyric-line.past {
+      color: #94a3b8;
+      font-weight: 500;
+    }
 
     /* Floating Fullscreen Exit Button */
     #exit-fs-btn {
@@ -223,12 +297,17 @@
       top: 12px;
       right: 12px;
       z-index: 50;
-      background: rgba(21, 25, 34, 0.88);
-      border: 1px solid #334155;
-      color: #fff;
-      padding: 8px 12px;
-      border-radius: 8px;
+      background: #ffffff;
+      border: 1.5px solid var(--border);
+      color: var(--text-dark);
+      padding: 8px 14px;
+      border-radius: 10px;
       font-size: 12px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.12);
+    }
+    #exit-fs-btn:hover {
+      background: #f1f5f9;
     }
     body.is-fullscreen #exit-fs-btn { display: block; }
   </style>
@@ -291,12 +370,11 @@
     const micBtn = document.getElementById("mic-btn");
     const exitFsBtn = document.getElementById("exit-fs-btn");
 
-    // 1. MULTI-CATALOG SEARCH (Finds Originals, Covers, Remixes, Live & Web Versions)
+    // 1. MULTI-CATALOG SEARCH
     async function universalSearch(query) {
       if (!query.trim()) return;
       resultsScroll.innerHTML = `<div class="index-card"><div class="result-title">Searching web & catalogs...</div></div>`;
 
-      // Query iTunes Global Catalog + LRCLIB simultaneously for wide version/cover discovery
       const [itunesRes, lrcRes] = await Promise.allSettled([
         fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=20`).then(r => r.json()),
         fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(query)}`).then(r => r.json())
@@ -305,7 +383,6 @@
       const combined = [];
       const seen = new Set();
 
-      // Add LRCLIB direct matches first (already have lyrics attached)
       if (lrcRes.status === "fulfilled" && Array.isArray(lrcRes.value)) {
         lrcRes.value.forEach(t => {
           if (!t.plainLyrics) return;
@@ -323,7 +400,6 @@
         });
       }
 
-      // Add iTunes Global Catalog matches (discovers covers, revivals, acoustic, remixes)
       if (itunesRes.status === "fulfilled" && Array.isArray(itunesRes.value.results)) {
         itunesRes.value.results.forEach(item => {
           const key = `${item.trackName.toLowerCase()}|${item.artistName.toLowerCase()}`;
@@ -356,14 +432,12 @@
     function renderIndexCards(items, rawQuery) {
       resultsScroll.innerHTML = "";
 
-      // Card 1: Full-Screen Portrait Stage Trigger
       const fsCard = document.createElement("button");
       fsCard.className = "action-card fullscreen-card";
       fsCard.innerHTML = `<strong>⛶ Full Screen</strong><span>Portrait Stage</span>`;
       fsCard.onclick = enterFullScreen;
       resultsScroll.appendChild(fsCard);
 
-      // Card 2: Google Web Search Fallback (Opens Google lyrics results if user wants manual copy/check)
       const googleCard = document.createElement("button");
       googleCard.className = "action-card google-card";
       googleCard.innerHTML = `<strong>G Web Search</strong><span>More Sites</span>`;
@@ -395,14 +469,13 @@
         card.onclick = () => loadTrackLyrics(item, card);
         resultsScroll.appendChild(card);
 
-        // Automatically load #1 result into the portrait template
         if (idx === 0) {
           loadTrackLyrics(item, card);
         }
       });
     }
 
-    // 2. MULTI-SOURCE LYRIC FETCHER (LRCLIB -> Lyrics.ovh -> Web Lyric Aggregator)
+    // 2. MULTI-SOURCE LYRIC FETCHER
     async function loadTrackLyrics(item, cardEl) {
       document.querySelectorAll(".index-card").forEach(c => c.classList.remove("selected"));
       if (cardEl) cardEl.classList.add("selected");
@@ -412,11 +485,8 @@
 
       let rawLyrics = item.preloadedLyrics;
       let foundSource = item.source;
-
-      // Strip "(Cover)", "[Live]", "- Remix" suffixes for cleaner lyric matching
       const cleanTitle = item.title.replace(/\s*[\(\[\-].*?[\)\]]?$/g, "").trim();
 
-      // Fallback 1: Query LRCLIB by clean title + artist
       if (!rawLyrics) {
         try {
           const res = await fetch(`https://lrclib.net/api/get?artist_name=${encodeURIComponent(item.artist)}&track_name=${encodeURIComponent(cleanTitle)}`);
@@ -430,7 +500,6 @@
         } catch (_) {}
       }
 
-      // Fallback 2: Query Lyrics.ovh (aggregates Genius, AZLyrics, Musixmatch, Letras)
       if (!rawLyrics) {
         try {
           const res = await fetch(`https://api.lyrics.ovh/v1/${encodeURIComponent(item.artist)}/${encodeURIComponent(cleanTitle)}`);
@@ -444,7 +513,6 @@
         } catch (_) {}
       }
 
-      // Fallback 3: Search LRCLIB by song title alone (useful for covers that use original lyrics)
       if (!rawLyrics) {
         try {
           const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(cleanTitle)}`);
@@ -475,7 +543,6 @@
 
       renderAndAutoFitLyrics();
 
-      // Push to Firebase Realtime Database
       set(roomRef, {
         title: currentTitle,
         artist: currentArtist,
@@ -512,7 +579,7 @@
       const useTwoCols = lyricLines.length > 28;
       lyricsBox.style.display = useTwoCols ? "grid" : "flex";
       lyricsBox.style.gridTemplateColumns = useTwoCols ? "1fr 1fr" : "none";
-      lyricsBox.style.gap = useTwoCols ? "3px 12px" : "0";
+      lyricsBox.style.gap = useTwoCols ? "4px 16px" : "0";
 
       lyricLines.forEach((text, i) => {
         const div = document.createElement("div");
@@ -522,7 +589,7 @@
         lyricsBox.appendChild(div);
       });
 
-      let min = 8, max = 42, best = 14;
+      let min = 9, max = 44, best = 15;
       while (min <= max) {
         const mid = Math.floor((min + max) / 2);
         lyricsBox.style.fontSize = `${mid}px`;
