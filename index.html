@@ -1,0 +1,660 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Universal Web Lyric Teleprompter</title>
+  <style>
+    :root {
+      --bg: #0b0d12;
+      --card: #151922;
+      --text: #8b95a7;
+      --active: #ffffff;
+      --accent: #38bdf8;
+      --tag-cover: #f59e0b;
+      --tag-web: #10b981;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: var(--bg);
+      color: var(--active);
+      font-family: system-ui, -apple-system, sans-serif;
+      height: 100dvh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top Search & Control Bar */
+    .top-bar {
+      padding: 10px 12px;
+      background: var(--card);
+      border-bottom: 1px solid #252b38;
+      z-index: 20;
+    }
+    body.is-fullscreen .top-bar { display: none; }
+
+    .search-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+    }
+    input {
+      flex: 1;
+      padding: 10px 12px;
+      border-radius: 8px;
+      border: 1px solid #2e3646;
+      background: #0b0d12;
+      color: #fff;
+      font-size: 14px;
+    }
+    select, button {
+      padding: 10px 11px;
+      border-radius: 8px;
+      border: 1px solid #2e3646;
+      background: #1e2430;
+      color: #fff;
+      font-weight: 600;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    button.primary {
+      background: var(--accent);
+      color: #000;
+      border: none;
+      font-weight: 700;
+    }
+    button.listening {
+      background: #ef4444;
+      color: #fff;
+      border: none;
+    }
+
+    /* Horizontal Index Scroll Bar */
+    .results-scroll {
+      display: flex;
+      gap: 8px;
+      overflow-x: auto;
+      padding-top: 10px;
+      scrollbar-width: thin;
+      align-items: stretch;
+    }
+    .index-card {
+      flex: 0 0 auto;
+      background: #1e2430;
+      padding: 8px 12px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: 1.5px solid #2c3444;
+      width: 210px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    .index-card:hover, .index-card.selected {
+      border-color: var(--accent);
+      background: #18283b;
+    }
+    .card-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 4px;
+      gap: 4px;
+    }
+    .badge {
+      font-size: 9px;
+      font-weight: 800;
+      padding: 2px 6px;
+      border-radius: 4px;
+      text-transform: uppercase;
+      background: rgba(56, 189, 248, 0.15);
+      color: var(--accent);
+    }
+    .badge.cover {
+      background: rgba(245, 158, 11, 0.18);
+      color: var(--tag-cover);
+    }
+    .badge.source {
+      background: rgba(16, 185, 129, 0.15);
+      color: var(--tag-web);
+    }
+    .result-title {
+      font-weight: 700;
+      font-size: 13px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .result-artist {
+      font-size: 11px;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Special Action Cards in Scroll Strip */
+    .action-card {
+      flex: 0 0 auto;
+      padding: 8px 14px;
+      border-radius: 10px;
+      cursor: pointer;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      text-align: center;
+      min-width: 115px;
+      color: #fff;
+    }
+    .fullscreen-card {
+      background: linear-gradient(135deg, #0ea5e9, #2563eb);
+    }
+    .google-card {
+      background: #262e3d;
+      border: 1px solid #3b465c;
+    }
+    .action-card strong { font-size: 12px; }
+    .action-card span { font-size: 10px; opacity: 0.85; margin-top: 2px; }
+
+    /* Portrait Template Stage */
+    #portrait-stage {
+      flex: 1;
+      width: 100%;
+      max-width: 580px;
+      margin: 0 auto;
+      padding: 12px 16px;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+    .song-header {
+      text-align: center;
+      padding-bottom: 6px;
+      margin-bottom: 6px;
+      border-bottom: 1px solid #1e2430;
+      flex-shrink: 0;
+    }
+    .song-header h2 {
+      font-size: 15px;
+      color: var(--accent);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .song-header p {
+      font-size: 11px;
+      color: var(--text);
+    }
+
+    #lyrics-box {
+      flex: 1;
+      width: 100%;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      text-align: center;
+      overflow: hidden;
+    }
+    .lyric-line {
+      color: var(--text);
+      font-weight: 600;
+      line-height: 1.22;
+      padding: 2px 6px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: color 0.15s ease, transform 0.15s ease;
+    }
+    .lyric-line.active {
+      color: var(--active);
+      background: rgba(56, 189, 248, 0.18);
+      transform: scale(1.02);
+      text-shadow: 0 0 16px rgba(56, 189, 248, 0.45);
+    }
+    .lyric-line.past { opacity: 0.42; }
+
+    /* Floating Fullscreen Exit Button */
+    #exit-fs-btn {
+      display: none;
+      position: fixed;
+      top: 12px;
+      right: 12px;
+      z-index: 50;
+      background: rgba(21, 25, 34, 0.88);
+      border: 1px solid #334155;
+      color: #fff;
+      padding: 8px 12px;
+      border-radius: 8px;
+      font-size: 12px;
+    }
+    body.is-fullscreen #exit-fs-btn { display: block; }
+  </style>
+</head>
+<body>
+
+  <button id="exit-fs-btn">✕ Exit Full Screen</button>
+
+  <div class="top-bar">
+    <div class="search-row">
+      <input id="search-input" type="text" placeholder="Search song, artist, cover, or lyric snippet..." />
+      <select id="lang-select" title="Voice Language">
+        <option value="en-US">EN</option>
+        <option value="fil-PH">PH/TL</option>
+      </select>
+      <button id="search-btn" class="primary">Search</button>
+      <button id="mic-btn">Mic Off</button>
+    </div>
+
+    <div id="results-scroll" class="results-scroll"></div>
+  </div>
+
+  <main id="portrait-stage">
+    <div class="song-header">
+      <h2 id="header-title">Universal Web Lyric Stage</h2>
+      <p id="header-artist">Searches global catalogs + lyric sites & auto-fits to portrait view</p>
+    </div>
+    <div id="lyrics-box">
+      <div class="lyric-line active">Type any song title, cover artist, or lyric line above.</div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+
+    // REPLACE WITH YOUR FIREBASE REALTIME DATABASE CREDENTIALS
+    const firebaseConfig = {
+      apiKey: "YOUR_API_KEY",
+      authDomain: "YOUR_PROJECT.firebaseapp.com",
+      databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
+      projectId: "YOUR_PROJECT"
+    };
+    const app = initializeApp(firebaseConfig);
+    const db = getDatabase(app);
+    const roomRef = ref(db, "karaoke_session/default_room");
+
+    let lyricLines = [];
+    let currentTitle = "";
+    let currentArtist = "";
+    let activeIndex = 0;
+
+    const searchInput = document.getElementById("search-input");
+    const searchBtn = document.getElementById("search-btn");
+    const langSelect = document.getElementById("lang-select");
+    const resultsScroll = document.getElementById("results-scroll");
+    const lyricsBox = document.getElementById("lyrics-box");
+    const headerTitle = document.getElementById("header-title");
+    const headerArtist = document.getElementById("header-artist");
+    const micBtn = document.getElementById("mic-btn");
+    const exitFsBtn = document.getElementById("exit-fs-btn");
+
+    // 1. MULTI-CATALOG SEARCH (Finds Originals, Covers, Remixes, Live & Web Versions)
+    async function universalSearch(query) {
+      if (!query.trim()) return;
+      resultsScroll.innerHTML = `<div class="index-card"><div class="result-title">Searching web & catalogs...</div></div>`;
+
+      // Query iTunes Global Catalog + LRCLIB simultaneously for wide version/cover discovery
+      const [itunesRes, lrcRes] = await Promise.allSettled([
+        fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(query)}&entity=song&limit=20`).then(r => r.json()),
+        fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(query)}`).then(r => r.json())
+      ]);
+
+      const combined = [];
+      const seen = new Set();
+
+      // Add LRCLIB direct matches first (already have lyrics attached)
+      if (lrcRes.status === "fulfilled" && Array.isArray(lrcRes.value)) {
+        lrcRes.value.forEach(t => {
+          if (!t.plainLyrics) return;
+          const key = `${t.trackName.toLowerCase()}|${t.artistName.toLowerCase()}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            combined.push({
+              title: t.trackName,
+              artist: t.artistName,
+              source: "LRCLIB",
+              versionType: detectVersionType(t.trackName, t.albumName || ""),
+              preloadedLyrics: t.plainLyrics
+            });
+          }
+        });
+      }
+
+      // Add iTunes Global Catalog matches (discovers covers, revivals, acoustic, remixes)
+      if (itunesRes.status === "fulfilled" && Array.isArray(itunesRes.value.results)) {
+        itunesRes.value.results.forEach(item => {
+          const key = `${item.trackName.toLowerCase()}|${item.artistName.toLowerCase()}`;
+          if (!seen.has(key)) {
+            seen.add(key);
+            combined.push({
+              title: item.trackName,
+              artist: item.artistName,
+              source: "Web/Catalog",
+              versionType: detectVersionType(item.trackName, item.collectionName || ""),
+              preloadedLyrics: null
+            });
+          }
+        });
+      }
+
+      renderIndexCards(combined, query);
+    }
+
+    function detectVersionType(title, album) {
+      const text = `${title} ${album}`.toLowerCase();
+      if (text.includes("cover")) return "Cover";
+      if (text.includes("remix")) return "Remix";
+      if (text.includes("acoustic")) return "Acoustic";
+      if (text.includes("live")) return "Live";
+      if (text.includes("karaoke") || text.includes("instrumental")) return "Instrumental";
+      return "Original / Version";
+    }
+
+    function renderIndexCards(items, rawQuery) {
+      resultsScroll.innerHTML = "";
+
+      // Card 1: Full-Screen Portrait Stage Trigger
+      const fsCard = document.createElement("button");
+      fsCard.className = "action-card fullscreen-card";
+      fsCard.innerHTML = `<strong>⛶ Full Screen</strong><span>Portrait Stage</span>`;
+      fsCard.onclick = enterFullScreen;
+      resultsScroll.appendChild(fsCard);
+
+      // Card 2: Google Web Search Fallback (Opens Google lyrics results if user wants manual copy/check)
+      const googleCard = document.createElement("button");
+      googleCard.className = "action-card google-card";
+      googleCard.innerHTML = `<strong>G Web Search</strong><span>More Sites</span>`;
+      googleCard.onclick = () => {
+        window.open(`https://www.google.com/search?q=${encodeURIComponent(rawQuery + " lyrics")}`, "_blank");
+      };
+      resultsScroll.appendChild(googleCard);
+
+      if (!items.length) {
+        const empty = document.createElement("div");
+        empty.className = "index-card";
+        empty.innerHTML = `<div class="result-title">No catalog match</div><div class="result-artist">Tap "G Web Search" to check sites</div>`;
+        resultsScroll.appendChild(empty);
+        return;
+      }
+
+      items.forEach((item, idx) => {
+        const isCover = item.versionType !== "Original / Version";
+        const card = document.createElement("div");
+        card.className = "index-card";
+        card.innerHTML = `
+          <div class="card-meta">
+            <span class="badge ${isCover ? "cover" : ""}">#${idx + 1} ${item.versionType}</span>
+            <span class="badge source">${item.source}</span>
+          </div>
+          <div class="result-title">${item.title}</div>
+          <div class="result-artist">By ${item.artist}</div>
+        `;
+        card.onclick = () => loadTrackLyrics(item, card);
+        resultsScroll.appendChild(card);
+
+        // Automatically load #1 result into the portrait template
+        if (idx === 0) {
+          loadTrackLyrics(item, card);
+        }
+      });
+    }
+
+    // 2. MULTI-SOURCE LYRIC FETCHER (LRCLIB -> Lyrics.ovh -> Web Lyric Aggregator)
+    async function loadTrackLyrics(item, cardEl) {
+      document.querySelectorAll(".index-card").forEach(c => c.classList.remove("selected"));
+      if (cardEl) cardEl.classList.add("selected");
+
+      headerTitle.textContent = item.title;
+      headerArtist.textContent = `Fetching lyrics for ${item.artist}...`;
+
+      let rawLyrics = item.preloadedLyrics;
+      let foundSource = item.source;
+
+      // Strip "(Cover)", "[Live]", "- Remix" suffixes for cleaner lyric matching
+      const cleanTitle = item.title.replace(/\s*[\(\[\-].*?[\)\]]?$/g, "").trim();
+
+      // Fallback 1: Query LRCLIB by clean title + artist
+      if (!rawLyrics) {
+        try {
+          const res = await fetch(`https://lrclib.net/api/get?artist_name=${encodeURIComponent(item.artist)}&track_name=${encodeURIComponent(cleanTitle)}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.plainLyrics) {
+              rawLyrics = data.plainLyrics;
+              foundSource = "LRCLIB";
+            }
+          }
+        } catch (_) {}
+      }
+
+      // Fallback 2: Query Lyrics.ovh (aggregates Genius, AZLyrics, Musixmatch, Letras)
+      if (!rawLyrics) {
+        try {
+          const res = await fetch(`https://api.lyrics.ovh/v1/${encodeURIComponent(item.artist)}/${encodeURIComponent(cleanTitle)}`);
+          if (res.ok) {
+            const data = await res.json();
+            if (data.lyrics) {
+              rawLyrics = data.lyrics;
+              foundSource = "Lyrics.ovh / Web";
+            }
+          }
+        } catch (_) {}
+      }
+
+      // Fallback 3: Search LRCLIB by song title alone (useful for covers that use original lyrics)
+      if (!rawLyrics) {
+        try {
+          const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(cleanTitle)}`);
+          const list = await res.json();
+          const match = list.find(t => t.plainLyrics);
+          if (match) {
+            rawLyrics = match.plainLyrics;
+            foundSource = `Original Lyrics (${match.artistName})`;
+          }
+        } catch (_) {}
+      }
+
+      if (!rawLyrics) {
+        headerArtist.textContent = `No auto-lyrics found on servers for "${item.artist}". Tap "G Web Search" above.`;
+        lyricsBox.innerHTML = `<div class="lyric-line active">Lyrics not indexed for this cover. Try another card or search via Google.</div>`;
+        return;
+      }
+
+      const lines = rawLyrics
+        .split("\n")
+        .map(l => l.trim())
+        .filter(l => l && !l.startsWith("Paroles de la chanson"));
+
+      currentTitle = item.title;
+      currentArtist = `${item.artist} • Source: ${foundSource}`;
+      lyricLines = lines;
+      activeIndex = 0;
+
+      renderAndAutoFitLyrics();
+
+      // Push to Firebase Realtime Database
+      set(roomRef, {
+        title: currentTitle,
+        artist: currentArtist,
+        lines,
+        activeIndex: 0,
+        updatedAt: Date.now()
+      }).catch(() => {});
+    }
+
+    // 3. FIREBASE REALTIME SYNC
+    onValue(roomRef, (snapshot) => {
+      const data = snapshot.val();
+      if (!data || !data.lines) return;
+
+      const songChanged = JSON.stringify(data.lines) !== JSON.stringify(lyricLines);
+      currentTitle = data.title || "Untitled";
+      currentArtist = data.artist || "";
+      lyricLines = data.lines;
+      activeIndex = data.activeIndex || 0;
+
+      if (songChanged) {
+        renderAndAutoFitLyrics();
+      } else {
+        updateHighlight();
+      }
+    });
+
+    // 4. AUTO-FIT FONTS & TEMPLATE TO PORTRAIT AREA
+    function renderAndAutoFitLyrics() {
+      headerTitle.textContent = currentTitle;
+      headerArtist.textContent = currentArtist;
+      lyricsBox.innerHTML = "";
+
+      const useTwoCols = lyricLines.length > 28;
+      lyricsBox.style.display = useTwoCols ? "grid" : "flex";
+      lyricsBox.style.gridTemplateColumns = useTwoCols ? "1fr 1fr" : "none";
+      lyricsBox.style.gap = useTwoCols ? "3px 12px" : "0";
+
+      lyricLines.forEach((text, i) => {
+        const div = document.createElement("div");
+        div.className = "lyric-line";
+        div.textContent = text;
+        div.onclick = () => setActiveLine(i);
+        lyricsBox.appendChild(div);
+      });
+
+      let min = 8, max = 42, best = 14;
+      while (min <= max) {
+        const mid = Math.floor((min + max) / 2);
+        lyricsBox.style.fontSize = `${mid}px`;
+        if (lyricsBox.scrollHeight <= lyricsBox.clientHeight && lyricsBox.scrollWidth <= lyricsBox.clientWidth) {
+          best = mid;
+          min = mid + 1;
+        } else {
+          max = mid - 1;
+        }
+      }
+      lyricsBox.style.fontSize = `${best}px`;
+      updateHighlight();
+    }
+
+    function updateHighlight() {
+      const nodes = lyricsBox.querySelectorAll(".lyric-line");
+      nodes.forEach((node, idx) => {
+        node.classList.toggle("active", idx === activeIndex);
+        node.classList.toggle("past", idx < activeIndex);
+      });
+    }
+
+    function setActiveLine(idx) {
+      if (idx < 0 || idx >= lyricLines.length || idx === activeIndex) return;
+      activeIndex = idx;
+      updateHighlight();
+      set(ref(db, "karaoke_session/default_room/activeIndex"), idx).catch(() => {});
+    }
+
+    // 5. FULL-SCREEN STAGE MODE
+    async function enterFullScreen() {
+      document.body.classList.add("is-fullscreen");
+      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
+        try { await document.documentElement.requestFullscreen(); } catch (_) {}
+      }
+      if (lyricLines.length) setTimeout(renderAndAutoFitLyrics, 80);
+    }
+
+    async function exitFullScreen() {
+      document.body.classList.remove("is-fullscreen");
+      if (document.fullscreenElement) {
+        try { await document.exitFullscreen(); } catch (_) {}
+      }
+      if (lyricLines.length) setTimeout(renderAndAutoFitLyrics, 80);
+    }
+
+    exitFsBtn.onclick = exitFullScreen;
+    document.addEventListener("fullscreenchange", () => {
+      if (!document.fullscreenElement) {
+        document.body.classList.remove("is-fullscreen");
+        if (lyricLines.length) setTimeout(renderAndAutoFitLyrics, 80);
+      }
+    });
+
+    // 6. REAL-TIME VOICE RECOGNITION & HIGHLIGHTING
+    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
+    let recognition = null;
+    let isListening = false;
+
+    if (SpeechRecognition) {
+      recognition = new SpeechRecognition();
+      recognition.continuous = true;
+      recognition.interimResults = true;
+      recognition.lang = langSelect.value;
+
+      langSelect.onchange = () => {
+        recognition.lang = langSelect.value;
+        if (isListening) recognition.stop();
+      };
+
+      recognition.onresult = (event) => {
+        let spoken = "";
+        for (let i = event.resultIndex; i < event.results.length; i++) {
+          spoken += event.results[i][0].transcript + " ";
+        }
+        matchSpokenToLyric(spoken);
+      };
+
+      recognition.onend = () => {
+        if (isListening) recognition.start();
+      };
+    }
+
+    function normalize(str) {
+      return str.toLowerCase().replace(/[^a-z0-9\s]/g, "").trim();
+    }
+
+    function matchSpokenToLyric(spokenText) {
+      if (!lyricLines.length) return;
+      const spokenWords = normalize(spokenText).split(/\s+/).filter(w => w.length > 2);
+      if (!spokenWords.length) return;
+
+      const searchEnd = Math.min(lyricLines.length - 1, activeIndex + 6);
+      let bestIdx = activeIndex;
+      let bestScore = 0;
+
+      for (let i = activeIndex; i <= searchEnd; i++) {
+        const lineWords = normalize(lyricLines[i]).split(/\s+/);
+        let hits = 0;
+        spokenWords.forEach(w => {
+          if (lineWords.includes(w)) hits++;
+        });
+        const score = hits / Math.max(lineWords.length, 1);
+        if (score > bestScore && score >= 0.35) {
+          bestScore = score;
+          bestIdx = i;
+        }
+      }
+
+      if (bestIdx !== activeIndex) {
+        setActiveLine(bestIdx);
+      }
+    }
+
+    micBtn.onclick = () => {
+      if (!recognition) return alert("SpeechRecognition not supported in this browser.");
+      isListening = !isListening;
+      if (isListening) {
+        recognition.lang = langSelect.value;
+        recognition.start();
+        micBtn.textContent = "Listening...";
+        micBtn.classList.add("listening");
+      } else {
+        recognition.stop();
+        micBtn.textContent = "Mic Off";
+        micBtn.classList.remove("listening");
+      }
+    };
+
+    searchBtn.onclick = () => universalSearch(searchInput.value);
+    searchInput.addEventListener("keydown", e => { if (e.key === "Enter") universalSearch(searchInput.value); });
+    window.addEventListener("resize", () => { if (lyricLines.length) renderAndAutoFitLyrics(); });
+  </script>
+</body>
+</html>
