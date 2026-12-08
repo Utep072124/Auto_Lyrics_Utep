@@ -25,11 +25,13 @@
       --tag-web: #047857;
       --tag-web-bg: #d1fae5;
     }
+
     *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
     }
+
     body {
       background: var(--bg);
       color: var(--text-dark);
@@ -48,7 +50,9 @@
       box-shadow: 0 2px 8px rgba(15, 23, 42, 0.05);
       z-index: 20;
     }
-    body.is-fullscreen .top-bar { display: none; }
+    body.is-fullscreen .top-bar {
+      display: none;
+    }
 
     .search-row {
       display: flex;
@@ -57,6 +61,7 @@
       max-width: 900px;
       margin: 0 auto;
     }
+
     input {
       flex: 1;
       min-width: 0;
@@ -75,7 +80,9 @@
       border-color: var(--accent);
       background: #ffffff;
     }
-    input::placeholder { color: #94a3b8; }
+    input::placeholder {
+      color: #94a3b8;
+    }
 
     select, button {
       padding: 10px 13px;
@@ -94,6 +101,7 @@
       background: #f1f5f9;
       border-color: #94a3b8;
     }
+
     button.primary {
       background: var(--accent);
       color: #ffffff;
@@ -103,11 +111,21 @@
       background: var(--accent-dark);
       border-color: var(--accent-dark);
     }
+
     button.listening {
       background: #dc2626;
       color: #ffffff;
       border-color: #dc2626;
       box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.2);
+    }
+
+    #fs-btn {
+      background: #eff6ff;
+      color: var(--accent-dark);
+      border-color: #93c5fd;
+    }
+    #fs-btn:hover {
+      background: #dbeafe;
     }
 
     /* Horizontal Index Scroll Bar */
@@ -119,6 +137,7 @@
       scrollbar-width: thin;
       align-items: stretch;
     }
+
     .index-card {
       flex: 0 0 auto;
       background: #ffffff;
@@ -141,6 +160,7 @@
       background: #eff6ff;
       box-shadow: 0 2px 6px rgba(37, 99, 235, 0.14);
     }
+
     .card-meta {
       display: flex;
       justify-content: space-between;
@@ -148,6 +168,7 @@
       margin-bottom: 4px;
       gap: 4px;
     }
+
     .badge {
       font-size: 9px;
       font-weight: 800;
@@ -166,6 +187,7 @@
       background: var(--tag-web-bg);
       color: var(--tag-web);
     }
+
     .result-title {
       font-weight: 800;
       font-size: 13px;
@@ -183,7 +205,7 @@
       text-overflow: ellipsis;
     }
 
-    /* Special Action Cards in Scroll Strip */
+    /* Special Action Card in Scroll Strip */
     .action-card {
       flex: 0 0 auto;
       padding: 8px 14px;
@@ -196,15 +218,6 @@
       text-align: center;
       min-width: 118px;
     }
-    .fullscreen-card {
-      background: linear-gradient(135deg, #0284c7, #2563eb);
-      color: #ffffff;
-      border: none;
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.25);
-    }
-    .fullscreen-card:hover {
-      background: linear-gradient(135deg, #0369a1, #1d4ed8);
-    }
     .google-card {
       background: #f8fafc;
       border: 1.5px solid var(--border);
@@ -213,8 +226,16 @@
     .google-card:hover {
       background: #e2e8f0;
     }
-    .action-card strong { font-size: 12px; font-weight: 800; }
-    .action-card span { font-size: 10px; opacity: 0.9; margin-top: 2px; font-weight: 600; }
+    .action-card strong {
+      font-size: 12px;
+      font-weight: 800;
+    }
+    .action-card span {
+      font-size: 10px;
+      opacity: 0.9;
+      margin-top: 2px;
+      font-weight: 600;
+    }
 
     /* Portrait Template Stage */
     #portrait-stage {
@@ -237,6 +258,10 @@
       border-radius: 0;
       box-shadow: none;
       max-width: 820px;
+    }
+    body.is-fullscreen .song-header {
+      padding-right: 115px;
+      padding-left: 12px;
     }
 
     .song-header {
@@ -270,7 +295,10 @@
       justify-content: space-between;
       text-align: center;
       overflow: hidden;
+      scroll-behavior: smooth;
+      -webkit-overflow-scrolling: touch;
     }
+
     .lyric-line {
       color: #1e293b;
       font-weight: 600;
@@ -316,7 +344,9 @@
     #exit-fs-btn:hover {
       background: #f1f5f9;
     }
-    body.is-fullscreen #exit-fs-btn { display: block; }
+    body.is-fullscreen #exit-fs-btn {
+      display: block;
+    }
   </style>
 </head>
 <body>
@@ -332,6 +362,7 @@
       </select>
       <button id="search-btn" class="primary" type="button">Search</button>
       <button id="mic-btn" type="button">Mic Off</button>
+      <button id="fs-btn" type="button">⛶ Full Screen</button>
     </div>
 
     <div id="results-scroll" class="results-scroll"></div>
@@ -387,6 +418,9 @@
     const headerArtist = document.getElementById("header-artist");
     const micBtn = document.getElementById("mic-btn");
     const exitFsBtn = document.getElementById("exit-fs-btn");
+    const fsBtn = document.getElementById("fs-btn");
+
+    fsBtn.onclick = enterFullScreen;
 
     function escapeHtml(str = "") {
       return String(str)
@@ -461,13 +495,6 @@
 
     function renderIndexCards(items, rawQuery) {
       resultsScroll.innerHTML = "";
-
-      const fsCard = document.createElement("button");
-      fsCard.type = "button";
-      fsCard.className = "action-card fullscreen-card";
-      fsCard.innerHTML = `<strong>⛶ Full Screen</strong><span>Portrait Stage</span>`;
-      fsCard.onclick = enterFullScreen;
-      resultsScroll.appendChild(fsCard);
 
       const googleCard = document.createElement("button");
       googleCard.type = "button";
@@ -615,11 +642,13 @@
       });
     }
 
-    // 4. AUTO-FIT FONTS & COLUMN-FIRST TEMPLATE TO PORTRAIT AREA
+    // 4. AUTO-FIT FONTS, COLUMN-FIRST FLOW & AUTO-CENTERING
     function renderAndAutoFitLyrics() {
       headerTitle.textContent = currentTitle;
       headerArtist.textContent = currentArtist;
       lyricsBox.innerHTML = "";
+      lyricsBox.style.overflowY = "hidden";
+      lyricsBox.style.overflowX = "hidden";
 
       const useTwoCols = lyricLines.length > 28;
 
@@ -627,7 +656,7 @@
         lyricsBox.style.display = "flex";
         lyricsBox.style.flexDirection = "column";
         lyricsBox.style.justifyContent = "space-between";
-        lyricsBox.style.gap = "0";
+        lyricsBox.style.gap = "4px";
 
         lyricLines.forEach((text, i) => {
           const div = document.createElement("div");
@@ -640,8 +669,8 @@
       } else {
         const mid = Math.ceil(lyricLines.length / 2);
         lyricsBox.style.display = "grid";
-        lyricsBox.style.gridTemplateColumns = "1fr 1fr";
-        lyricsBox.style.gap = "0 16px";
+        lyricsBox.style.gridTemplateColumns = "minmax(0, 1fr) minmax(0, 1fr)";
+        lyricsBox.style.gap = "4px 14px";
         lyricsBox.style.alignItems = "stretch";
 
         const leftCol = document.createElement("div");
@@ -651,6 +680,7 @@
           col.style.display = "flex";
           col.style.flexDirection = "column";
           col.style.justifyContent = "space-between";
+          col.style.minWidth = "0";
         });
 
         lyricLines.forEach((text, i) => {
@@ -670,27 +700,56 @@
         lyricsBox.appendChild(rightCol);
       }
 
-      let min = 9, max = 44, best = 15;
-      while (min <= max) {
-        const midFont = Math.floor((min + max) / 2);
+      const minFont = 12;
+      let low = minFont, high = 42, best = minFont;
+
+      while (low <= high) {
+        const midFont = Math.floor((low + high) / 2);
         lyricsBox.style.fontSize = `${midFont}px`;
         if (lyricsBox.scrollHeight <= lyricsBox.clientHeight && lyricsBox.scrollWidth <= lyricsBox.clientWidth) {
           best = midFont;
-          min = midFont + 1;
+          low = midFont + 1;
         } else {
-          max = midFont - 1;
+          high = midFont - 1;
         }
       }
+
       lyricsBox.style.fontSize = `${best}px`;
-      updateHighlight();
+
+      if (lyricsBox.scrollHeight > lyricsBox.clientHeight) {
+        lyricsBox.style.justifyContent = "flex-start";
+        lyricsBox.style.overflowY = "auto";
+      }
+
+      updateHighlight(true);
     }
 
-    function updateHighlight() {
+    function centerActiveLyric(instant = false) {
+      const activeEl = lyricsBox.querySelector(".lyric-line.active");
+      if (!activeEl) return;
+      activeEl.scrollIntoView({
+        behavior: instant ? "auto" : "smooth",
+        block: "center",
+        inline: "nearest"
+      });
+    }
+
+    function updateHighlight(instantScroll = false) {
       const nodes = lyricsBox.querySelectorAll(".lyric-line");
       nodes.forEach((node) => {
         const idx = Number(node.dataset.index);
         node.classList.toggle("active", idx === activeIndex);
         node.classList.toggle("past", idx < activeIndex);
+      });
+      centerActiveLyric(instantScroll);
+    }
+
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", () => {
+        if (lyricLines.length) centerActiveLyric(true);
+      });
+      window.visualViewport.addEventListener("scroll", () => {
+        if (lyricLines.length) centerActiveLyric(true);
       });
     }
 
