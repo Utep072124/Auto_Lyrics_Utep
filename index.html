@@ -20,6 +20,8 @@
       --accent-dark: #0369a1;
       --active-bg: #dbeafe;
       --active-border: #2563eb;
+      --done-text: #047857;
+      --done-bg: rgba(16, 185, 129, 0.10);
       --tag-cover: #b45309;
       --tag-cover-bg: #fef3c7;
       --tag-web: #047857;
@@ -312,6 +314,11 @@
     .lyric-line:hover {
       background: #f1f5f9;
     }
+    .lyric-line.done {
+      color: var(--done-text);
+      background: var(--done-bg);
+      font-weight: 600;
+    }
     .lyric-line.active {
       color: #0f172a;
       font-weight: 800;
@@ -320,9 +327,8 @@
       transform: scale(1.02);
       box-shadow: 0 2px 8px rgba(37, 99, 235, 0.16);
     }
-    .lyric-line.past {
-      color: #94a3b8;
-      font-weight: 500;
+    .lyric-line[data-repeat-group]:not(.active) {
+      border-left: 3.5px solid var(--repeat-color, transparent);
     }
 
     /* Floating Fullscreen Exit Button */
@@ -370,7 +376,7 @@
 
   <main id="portrait-stage">
     <div class="song-header">
-      <h2 id="header-title">Session Flies Lyric Stage</h2>
+      <h2 id="header-title">Universal Web Lyric Stage</h2>
       <p id="header-artist">Searches global catalogs + lyric sites &amp; auto-fits to portrait view</p>
     </div>
     <div id="lyrics-box">
@@ -404,6 +410,15 @@
       }
     }
 
+    const REPEAT_PALETTE = [
+      "#d97706", // amber
+      "#7c3aed", // violet
+      "#db2777", // rose
+      "#0d9488", // teal
+      "#ea580c", // orange
+      "#4f46e5"  // indigo
+    ];
+
     let lyricLines = [];
     let currentTitle = "";
     let currentArtist = "";
@@ -428,6 +443,30 @@
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
+    }
+
+    function normalize(str) {
+      return str.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function buildRepeatGroupMap(lines) {
+      const counts = new Map();
+      lines.forEach((line) => {
+        const key = normalize(line);
+        if (key.split(" ").length >= 2) {
+          counts.set(key, (counts.get(key) || 0) + 1);
+        }
+      });
+
+      const groupMap = new Map();
+      let colorIdx = 0;
+      counts.forEach((count, key) => {
+        if (count > 1) {
+          groupMap.set(key, REPEAT_PALETTE[colorIdx % REPEAT_PALETTE.length]);
+          colorIdx++;
+        }
+      });
+      return groupMap;
     }
 
     // 1. MULTI-CATALOG SEARCH
@@ -643,6 +682,22 @@
     }
 
     // 4. AUTO-FIT FONTS, COLUMN-FIRST FLOW & AUTO-CENTERING
+    function createLyricNode(text, index, repeatMap) {
+      const div = document.createElement("div");
+      div.className = "lyric-line";
+      div.dataset.index = String(index);
+      div.textContent = text;
+
+      const repeatKey = normalize(text);
+      if (repeatMap.has(repeatKey)) {
+        div.dataset.repeatGroup = repeatKey;
+        div.style.setProperty("--repeat-color", repeatMap.get(repeatKey));
+      }
+
+      div.onclick = () => setActiveLine(index);
+      return div;
+    }
+
     function renderAndAutoFitLyrics() {
       headerTitle.textContent = currentTitle;
       headerArtist.textContent = currentArtist;
@@ -650,6 +705,7 @@
       lyricsBox.style.overflowY = "hidden";
       lyricsBox.style.overflowX = "hidden";
 
+      const repeatMap = buildRepeatGroupMap(lyricLines);
       const useTwoCols = lyricLines.length > 28;
 
       if (!useTwoCols) {
@@ -659,12 +715,7 @@
         lyricsBox.style.gap = "4px";
 
         lyricLines.forEach((text, i) => {
-          const div = document.createElement("div");
-          div.className = "lyric-line";
-          div.dataset.index = String(i);
-          div.textContent = text;
-          div.onclick = () => setActiveLine(i);
-          lyricsBox.appendChild(div);
+          lyricsBox.appendChild(createLyricNode(text, i, repeatMap));
         });
       } else {
         const mid = Math.ceil(lyricLines.length / 2);
@@ -684,15 +735,11 @@
         });
 
         lyricLines.forEach((text, i) => {
-          const div = document.createElement("div");
-          div.className = "lyric-line";
-          div.dataset.index = String(i);
-          div.textContent = text;
-          div.onclick = () => setActiveLine(i);
+          const node = createLyricNode(text, i, repeatMap);
           if (i < mid) {
-            leftCol.appendChild(div);
+            leftCol.appendChild(node);
           } else {
-            rightCol.appendChild(div);
+            rightCol.appendChild(node);
           }
         });
 
@@ -739,7 +786,7 @@
       nodes.forEach((node) => {
         const idx = Number(node.dataset.index);
         node.classList.toggle("active", idx === activeIndex);
-        node.classList.toggle("past", idx < activeIndex);
+        node.classList.toggle("done", idx < activeIndex);
       });
       centerActiveLyric(instantScroll);
     }
@@ -787,7 +834,7 @@
       }
     });
 
-    // 6. REAL-TIME VOICE RECOGNITION & HIGHLIGHTING
+    // 6. SEQUENCE-FIRST VOICE RECOGNITION & HIGHLIGHTING
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let isListening = false;
@@ -818,33 +865,44 @@
       };
     }
 
-    function normalize(str) {
-      return str.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
-    }
-
     function matchSpokenToLyric(spokenText) {
       if (!lyricLines.length) return;
       const spokenWords = normalize(spokenText).split(" ").filter(Boolean);
       if (!spokenWords.length) return;
 
       const spokenSet = new Set(spokenWords);
-      const searchEnd = Math.min(lyricLines.length - 1, activeIndex + 10);
+      const searchEnd = Math.min(lyricLines.length - 1, activeIndex + 4);
       let bestIdx = activeIndex;
-      let bestScore = 0;
+      let bestTotalScore = 0;
 
       for (let i = activeIndex; i <= searchEnd; i++) {
         const lineWords = normalize(lyricLines[i]).split(" ").filter(Boolean);
         if (!lineWords.length) continue;
 
         let hits = 0;
-        lineWords.forEach(w => {
+        lineWords.forEach((w) => {
           if (spokenSet.has(w)) hits++;
         });
 
         const coverage = hits / lineWords.length;
-        const score = hits + coverage;
-        if (score > bestScore && (hits >= 2 || coverage >= 0.5)) {
-          bestScore = score;
+        const stepDistance = i - activeIndex;
+
+        let sequenceBonus = 0;
+        if (stepDistance === 0) sequenceBonus = 0.6;
+        else if (stepDistance === 1) sequenceBonus = 0.85;
+        else if (stepDistance === 2) sequenceBonus = 0.45;
+        else sequenceBonus = -0.35 * (stepDistance - 2);
+
+        const rawMatchStrength = hits * 0.55 + coverage * 1.4;
+        const totalScore = rawMatchStrength + sequenceBonus;
+
+        const meetsJumpThreshold =
+          stepDistance <= 2
+            ? hits >= 2 || coverage >= 0.55
+            : hits >= 3 || coverage >= 0.75;
+
+        if (meetsJumpThreshold && totalScore > bestTotalScore) {
+          bestTotalScore = totalScore;
           bestIdx = i;
         }
       }
