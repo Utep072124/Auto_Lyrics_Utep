@@ -6,9 +6,9 @@
   <title>Session &amp; Flies — Lyric Teleprompter</title>
   <link rel="icon" type="image/jpeg" href="./icon.jpg" />
   <link rel="apple-touch-icon" href="./icon.jpg" />
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet" />
   <style>
     :root {
       --bg: #64748b;
@@ -41,7 +41,7 @@
     body {
       background: var(--bg);
       color: var(--text-dark);
-      font-family: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+      font-family: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
       height: 100dvh;
       display: flex;
       flex-direction: column;
@@ -60,7 +60,7 @@
       display: none;
     }
 
-    /* View-Only Guest Mode Hides Search, Mic & Remote Controls */
+    /* Guest View: View-Only Stage */
     body.role-viewer .search-row,
     body.role-viewer .results-scroll,
     body.role-viewer .remote-deck,
@@ -70,7 +70,7 @@
       display: none !important;
     }
 
-    /* Remote-Only Guest Mode Hides Main Search/Mic/Share/Stage & Uses Remote Search */
+    /* Guest Remote: Header Controller + Search */
     body.role-remote .search-row,
     body.role-remote .results-scroll,
     body.role-remote #mic-btn,
@@ -81,8 +81,15 @@
     body.role-remote #qr-viewer-btn,
     body.role-remote #copy-remote-btn,
     body.role-remote #qr-remote-btn,
+    body.role-remote #prev-line-btn,
+    body.role-remote #next-line-btn,
+    body.role-remote #reset-line-btn,
     body.role-remote #portrait-stage {
       display: none !important;
+    }
+
+    body.role-remote .top-bar {
+      padding: 8px 10px;
     }
 
     .controls-row {
@@ -160,7 +167,6 @@
       background: #bae6fd;
     }
 
-    /* Full-Width Search Row Below Controls */
     .search-row {
       display: flex;
       gap: 8px;
@@ -191,7 +197,6 @@
       color: #64748b;
     }
 
-    /* Remote Controller & Guest Share Cards */
     .remote-deck {
       display: flex;
       gap: 6px;
@@ -206,8 +211,13 @@
     .remote-deck::-webkit-scrollbar {
       display: none;
     }
+    body.role-remote .remote-deck {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 6px;
+      margin-top: 6px;
+    }
 
-    /* Guest Remote Search Row inside Header */
     .remote-search-row {
       display: none;
       gap: 6px;
@@ -215,17 +225,6 @@
     }
     body.role-remote .remote-search-row {
       display: flex;
-    }
-
-    /* Simplified Google-TV-Style Remote Pad in Header for Guest Remote */
-    body.role-remote .top-bar {
-      padding: 8px 10px;
-    }
-    body.role-remote .remote-deck {
-      flex-direction: column;
-      align-items: stretch;
-      gap: 6px;
-      margin-top: 6px;
     }
 
     .tv-dpad {
@@ -277,7 +276,11 @@
     .tv-key.tv-ok:hover:not(:disabled) {
       background: #0369a1;
     }
-    .tv-key.tv-up-span {
+    .tv-key.tv-center-top,
+    .tv-key.tv-center-bottom {
+      grid-column: 2;
+    }
+    .tv-key.tv-line1 {
       grid-column: 1 / -1;
     }
 
@@ -355,7 +358,7 @@
       border-color: #34d399;
     }
 
-    /* Scrollable Detailed Search Results Strip */
+    /* Search Results Strip */
     .results-scroll {
       display: flex;
       gap: 8px;
@@ -483,7 +486,7 @@
       font-weight: 600;
     }
 
-    /* Full-Stage Zoomed Watermark Background over Grey Page */
+    /* Main Stage */
     #portrait-stage {
       position: relative;
       flex: 1;
@@ -657,7 +660,7 @@
       justify-content: center;
     }
 
-    /* Floating Fullscreen Exit Button */
+    /* Fullscreen Exit Button */
     #exit-fs-btn {
       display: none;
       position: fixed;
@@ -734,16 +737,15 @@
         <button id="remote-search-btn" class="remote-card sync-accent" type="button">Search</button>
       </div>
 
-      <div class="tv-dpad" role="group" aria-label="Google TV style lyric remote">
-        <button id="tv-up-btn" class="tv-key tv-up-span" type="button" title="Previous Line">▲ Prev Line</button>
+      <div class="tv-dpad" role="group" aria-label="TV directional lyric remote">
+        <button id="tv-up-btn" class="tv-key tv-center-top" type="button" title="Up: Previous Line">▲ Up</button>
 
-        <button id="tv-left-btn" class="tv-key" type="button" title="Jump Back 3 Lines">◀ -3</button>
-        <button id="tv-ok-btn" class="tv-key tv-ok" type="button" title="Next Line (OK)">OK ▼</button>
-        <button id="tv-right-btn" class="tv-key" type="button" title="Jump Forward 3 Lines">+3 ▶</button>
+        <button id="tv-left-btn" class="tv-key" type="button" title="Left: Jump Back 3 Lines">◀ Left</button>
+        <button id="tv-ok-btn" class="tv-key tv-ok" type="button" title="OK: Next Line">OK</button>
+        <button id="tv-right-btn" class="tv-key" type="button" title="Right: Jump Forward 3 Lines">Right ▶</button>
 
-        <button id="tv-home-btn" class="tv-key" type="button" title="Line 1">⏮ #1</button>
-        <button id="tv-down-btn" class="tv-key" type="button" title="Next Line">▼ Next</button>
-        <button id="tv-release-btn" class="tv-key" type="button" title="Release Control Lock">Release</button>
+        <button id="tv-down-btn" class="tv-key tv-center-bottom" type="button" title="Down: Next Line">▼ Down</button>
+        <button id="tv-home-btn" class="tv-key tv-line1" type="button" title="Jump to Line 1">⏮ Line 1</button>
       </div>
 
       <div class="remote-utility-row">
@@ -757,7 +759,7 @@
         <button id="copy-remote-btn" class="remote-card remote-accent" type="button">🎮 Copy Guest Remote</button>
         <button id="qr-remote-btn" class="remote-card remote-accent" type="button">📲 Guest Remote QR</button>
 
-        <button id="lock-status-pill" class="lock-pill" type="button" title="Tap to claim control">Control: Main Active</button>
+        <button id="lock-status-pill" class="lock-pill" type="button" title="Tap to claim or release control">Control: Main Active</button>
       </div>
     </div>
 
@@ -778,13 +780,19 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
     import { getDatabase, ref, set, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
 
-    // REPLACE WITH YOUR FIREBASE REALTIME DATABASE CREDENTIALS
     const firebaseConfig = {
-      apiKey: "YOUR_API_KEY",
-      authDomain: "YOUR_PROJECT.firebaseapp.com",
-      databaseURL: "https://YOUR_PROJECT-default-rtdb.firebaseio.com",
-      projectId: "YOUR_PROJECT"
+      apiKey: "AIzaSyC3-mSjLDu3KJu-esrUNNULw6n12MFvHFs",
+      authDomain: "kara-web-395f1.firebaseapp.com",
+      databaseURL: "https://kara-web-395f1-default-rtdb.firebaseio.com",
+      projectId: "kara-web-395f1",
+      storageBucket: "kara-web-395f1.firebasestorage.app",
+      messagingSenderId: "967567405319",
+      appId: "1:967567405319:web:b994d767b0805b8fb255a2",
+      measurementId: "G-HV2JJ8BQ7Y"
     };
+
+    const REPEAT_PALETTE = ["#d97706", "#7c3aed", "#db2777", "#0d9488", "#ea580c", "#4f46e5"];
+    const LOCK_LEASE_MS = 4500;
 
     const urlParams = new URLSearchParams(window.location.search);
     const roomId = (urlParams.get("room") || "default_room").replace(/[^a-zA-Z0-9_-]/g, "") || "default_room";
@@ -794,14 +802,54 @@
 
     document.body.classList.add(`role-${role}`);
 
-    const brandBadge = document.getElementById("brand-badge");
-    if (role === "viewer") brandBadge.textContent = "SESSION & FLIES • GUEST VIEW";
-    if (role === "remote") brandBadge.textContent = "SESSION & FLIES • TV REMOTE";
+    const el = {
+      brandBadge: document.getElementById("brand-badge"),
+      searchInput: document.getElementById("search-input"),
+      searchBtn: document.getElementById("search-btn"),
+      remoteSearchInput: document.getElementById("remote-search-input"),
+      remoteSearchBtn: document.getElementById("remote-search-btn"),
+      langSelect: document.getElementById("lang-select"),
+      resultsScroll: document.getElementById("results-scroll"),
+      lyricsBox: document.getElementById("lyrics-box"),
+      headerTitle: document.getElementById("header-title"),
+      headerArtist: document.getElementById("header-artist"),
+      micBtn: document.getElementById("mic-btn"),
+      fsBtn: document.getElementById("fs-btn"),
+      exitFsBtn: document.getElementById("exit-fs-btn"),
+      tvUpBtn: document.getElementById("tv-up-btn"),
+      tvDownBtn: document.getElementById("tv-down-btn"),
+      tvLeftBtn: document.getElementById("tv-left-btn"),
+      tvRightBtn: document.getElementById("tv-right-btn"),
+      tvOkBtn: document.getElementById("tv-ok-btn"),
+      tvHomeBtn: document.getElementById("tv-home-btn"),
+      prevLineBtn: document.getElementById("prev-line-btn"),
+      nextLineBtn: document.getElementById("next-line-btn"),
+      resetLineBtn: document.getElementById("reset-line-btn"),
+      copyViewerBtn: document.getElementById("copy-viewer-btn"),
+      qrViewerBtn: document.getElementById("qr-viewer-btn"),
+      copyRemoteBtn: document.getElementById("copy-remote-btn"),
+      qrRemoteBtn: document.getElementById("qr-remote-btn"),
+      lockStatusPill: document.getElementById("lock-status-pill"),
+      qrModal: document.getElementById("qr-modal"),
+      qrTitle: document.getElementById("qr-title"),
+      qrImg: document.getElementById("qr-img"),
+      qrUrlText: document.getElementById("qr-url-text"),
+      qrCopyBtn: document.getElementById("qr-copy-btn"),
+      qrCloseBtn: document.getElementById("qr-close-btn")
+    };
+
+    if (role === "viewer") el.brandBadge.textContent = "SESSION & FLIES • GUEST VIEW";
+    if (role === "remote") el.brandBadge.textContent = "SESSION & FLIES • TV REMOTE";
+
+    const hasFirebaseConfig =
+      Boolean(firebaseConfig.apiKey) &&
+      !firebaseConfig.apiKey.startsWith("PASTE_") &&
+      Boolean(firebaseConfig.databaseURL) &&
+      !firebaseConfig.databaseURL.includes("PASTE_");
 
     let db = null;
     let roomRef = null;
     let lockRef = null;
-    const hasFirebaseConfig = !firebaseConfig.apiKey.startsWith("YOUR_");
     const syncChannel = typeof BroadcastChannel !== "undefined"
       ? new BroadcastChannel(`session_flies_${roomId}`)
       : null;
@@ -817,76 +865,33 @@
       }
     }
 
-    const REPEAT_PALETTE = [
-      "#d97706",
-      "#7c3aed",
-      "#db2777",
-      "#0d9488",
-      "#ea580c",
-      "#4f46e5"
-    ];
-
-    const LOCK_LEASE_MS = 4500;
     let lyricLines = [];
     let currentTitle = "";
     let currentArtist = "";
     let activeIndex = 0;
     let lastHandledSearchNonce = 0;
+    let activeModalUrl = "";
 
     let currentLock = {
       holderId: role === "main" ? clientId : null,
       holderRole: role === "main" ? "main" : null,
       expiresAt: role === "main" ? Date.now() + LOCK_LEASE_MS : 0
     };
-    let activeModalUrl = "";
 
-    const searchInput = document.getElementById("search-input");
-    const searchBtn = document.getElementById("search-btn");
-    const remoteSearchInput = document.getElementById("remote-search-input");
-    const remoteSearchBtn = document.getElementById("remote-search-btn");
-    const langSelect = document.getElementById("lang-select");
-    const resultsScroll = document.getElementById("results-scroll");
-    const lyricsBox = document.getElementById("lyrics-box");
-    const headerTitle = document.getElementById("header-title");
-    const headerArtist = document.getElementById("header-artist");
-    const micBtn = document.getElementById("mic-btn");
-    const exitFsBtn = document.getElementById("exit-fs-btn");
-    const fsBtn = document.getElementById("fs-btn");
+    function escapeHtml(str = "") {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
 
-    const tvUpBtn = document.getElementById("tv-up-btn");
-    const tvDownBtn = document.getElementById("tv-down-btn");
-    const tvLeftBtn = document.getElementById("tv-left-btn");
-    const tvRightBtn = document.getElementById("tv-right-btn");
-    const tvOkBtn = document.getElementById("tv-ok-btn");
-    const tvHomeBtn = document.getElementById("tv-home-btn");
-    const tvReleaseBtn = document.getElementById("tv-release-btn");
-
-    const prevLineBtn = document.getElementById("prev-line-btn");
-    const nextLineBtn = document.getElementById("next-line-btn");
-    const resetLineBtn = document.getElementById("reset-line-btn");
-    const copyViewerBtn = document.getElementById("copy-viewer-btn");
-    const qrViewerBtn = document.getElementById("qr-viewer-btn");
-    const copyRemoteBtn = document.getElementById("copy-remote-btn");
-    const qrRemoteBtn = document.getElementById("qr-remote-btn");
-    const lockStatusPill = document.getElementById("lock-status-pill");
-
-    const qrModal = document.getElementById("qr-modal");
-    const qrTitle = document.getElementById("qr-title");
-    const qrImg = document.getElementById("qr-img");
-    const qrUrlText = document.getElementById("qr-url-text");
-    const qrCopyBtn = document.getElementById("qr-copy-btn");
-    const qrCloseBtn = document.getElementById("qr-close-btn");
-
-    fsBtn.onclick = enterFullScreen;
-
-    // Ensure tapping the main search box reliably opens the soft keyboard
-    searchInput.addEventListener("pointerdown", () => {
-      searchInput.focus({ preventScroll: true });
-    });
+    function normalize(str) {
+      return str.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+    }
 
     function getRoleShareUrl(targetRole) {
-      const base = `${window.location.origin}${window.location.pathname}`;
-      return `${base}?room=${encodeURIComponent(roomId)}&role=${encodeURIComponent(targetRole)}`;
+      return `${window.location.origin}${window.location.pathname}?room=${encodeURIComponent(roomId)}&role=${encodeURIComponent(targetRole)}`;
     }
 
     async function copyText(text, triggerBtn) {
@@ -907,44 +912,36 @@
       }
     }
 
-    copyViewerBtn.onclick = () => copyText(getRoleShareUrl("viewer"), copyViewerBtn);
-    copyRemoteBtn.onclick = () => copyText(getRoleShareUrl("remote"), copyRemoteBtn);
-    qrCopyBtn.onclick = () => copyText(activeModalUrl, qrCopyBtn);
-
     function openQrModal(title, shareUrl) {
       activeModalUrl = shareUrl;
-      qrTitle.textContent = title;
-      qrUrlText.textContent = shareUrl;
-      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(shareUrl)}`;
-      qrModal.classList.add("open");
+      el.qrTitle.textContent = title;
+      el.qrUrlText.textContent = shareUrl;
+      el.qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(shareUrl)}`;
+      el.qrModal.classList.add("open");
     }
 
-    qrViewerBtn.onclick = () => openQrModal("Guest View QR (View-Only Sync)", getRoleShareUrl("viewer"));
-    qrRemoteBtn.onclick = () => openQrModal("Guest Remote QR (TV Remote)", getRoleShareUrl("remote"));
+    function publishRoomPatch(patch) {
+      if (roomRef && db) {
+        Object.entries(patch).forEach(([key, val]) => {
+          set(ref(db, `karaoke_session/${roomId}/${key}`), val).catch(() => {});
+        });
+      }
+    }
 
-    qrCloseBtn.onclick = () => qrModal.classList.remove("open");
-    qrModal.addEventListener("click", (e) => {
-      if (e.target === qrModal) qrModal.classList.remove("open");
-    });
-
-    // SINGLE-CONTROLLER EXCLUSIVE ACCESS LOGIC
+    // Controller Lock Management
     function isLockExpired(lockObj) {
-      if (!lockObj || !lockObj.holderId) return true;
-      return Date.now() > (lockObj.expiresAt || 0);
+      return !lockObj || !lockObj.holderId || Date.now() > (lockObj.expiresAt || 0);
     }
 
     function canThisClientControl() {
       if (role === "viewer") return false;
-      if (isLockExpired(currentLock)) return true;
-      return currentLock.holderId === clientId;
+      return isLockExpired(currentLock) || currentLock.holderId === clientId;
     }
 
     function applyLockState(nextLock) {
-      if (nextLock && nextLock.holderId) {
-        currentLock = nextLock;
-      } else {
-        currentLock = { holderId: null, holderRole: null, expiresAt: 0 };
-      }
+      currentLock = nextLock && nextLock.holderId
+        ? nextLock
+        : { holderId: null, holderRole: null, expiresAt: 0 };
       refreshLockUi();
     }
 
@@ -952,54 +949,51 @@
       const expired = isLockExpired(currentLock);
       const iOwnLock = !expired && currentLock.holderId === clientId;
       const blockedByOther = !expired && currentLock.holderId !== clientId;
-
       const canControl = role !== "viewer" && !blockedByOther;
-      [prevLineBtn, nextLineBtn, resetLineBtn, tvUpBtn, tvDownBtn, tvLeftBtn, tvRightBtn, tvOkBtn, tvHomeBtn].forEach((btn) => {
+
+      [
+        el.prevLineBtn, el.nextLineBtn, el.resetLineBtn,
+        el.tvUpBtn, el.tvDownBtn, el.tvLeftBtn, el.tvRightBtn, el.tvOkBtn, el.tvHomeBtn
+      ].forEach((btn) => {
         if (btn) btn.disabled = !canControl;
       });
-      if (tvReleaseBtn) tvReleaseBtn.disabled = !iOwnLock;
-      if (remoteSearchBtn) remoteSearchBtn.disabled = !canControl;
+      if (el.remoteSearchBtn) el.remoteSearchBtn.disabled = !canControl;
 
-      lockStatusPill.classList.remove("locked-other", "owned");
+      el.lockStatusPill.classList.remove("locked-other", "owned");
 
       if (role === "viewer") {
-        lockStatusPill.disabled = true;
-        lockStatusPill.textContent = "View-Only Guest";
+        el.lockStatusPill.disabled = true;
+        el.lockStatusPill.textContent = "View-Only Guest";
         return;
       }
 
-      lockStatusPill.disabled = false;
+      el.lockStatusPill.disabled = false;
 
       if (blockedByOther) {
         const who = currentLock.holderRole === "main" ? "Main Host" : "Another Guest Remote";
-        lockStatusPill.textContent = `Locked: ${who} Controlling`;
-        lockStatusPill.classList.add("locked-other");
+        el.lockStatusPill.textContent = `Locked: ${who} Controlling`;
+        el.lockStatusPill.classList.add("locked-other");
       } else if (iOwnLock) {
-        lockStatusPill.textContent = role === "main" ? "Control: Main Active" : "Control: TV Remote Active";
-        lockStatusPill.classList.add("owned");
+        el.lockStatusPill.textContent = role === "main" ? "Control: Main Active" : "Control: TV Remote Active";
+        el.lockStatusPill.classList.add("owned");
       } else {
-        lockStatusPill.textContent = "Control: Available (Tap to Claim)";
+        el.lockStatusPill.textContent = "Control: Available (Tap to Claim)";
       }
     }
 
     async function acquireExclusiveLock() {
       if (role === "viewer") return false;
       const now = Date.now();
-      const stale = isLockExpired(currentLock);
-      if (!stale && currentLock.holderId !== clientId) {
+      if (!isLockExpired(currentLock) && currentLock.holderId !== clientId) {
         refreshLockUi();
         return false;
       }
 
-      const claimedLock = {
-        holderId: clientId,
-        holderRole: role,
-        expiresAt: now + LOCK_LEASE_MS
-      };
+      const claimed = { holderId: clientId, holderRole: role, expiresAt: now + LOCK_LEASE_MS };
 
       if (!lockRef) {
-        applyLockState(claimedLock);
-        if (syncChannel) syncChannel.postMessage({ type: "lock", lock: claimedLock });
+        applyLockState(claimed);
+        syncChannel?.postMessage({ type: "lock", lock: claimed });
         return true;
       }
 
@@ -1007,26 +1001,23 @@
       try {
         const res = await runTransaction(lockRef, (existing) => {
           const ts = Date.now();
-          const isStale = !existing || !existing.holderId || ts > (existing.expiresAt || 0);
-          if (isStale || existing.holderId === clientId) {
+          const stale = !existing || !existing.holderId || ts > (existing.expiresAt || 0);
+          if (stale || existing.holderId === clientId) {
             granted = true;
-            return {
-              holderId: clientId,
-              holderRole: role,
-              expiresAt: ts + LOCK_LEASE_MS
-            };
+            return { holderId: clientId, holderRole: role, expiresAt: ts + LOCK_LEASE_MS };
           }
           granted = false;
           return existing;
         });
         if (res.committed && res.snapshot.val()?.holderId === clientId) {
-          applyLockState(res.snapshot.val());
-          if (syncChannel) syncChannel.postMessage({ type: "lock", lock: res.snapshot.val() });
+          const val = res.snapshot.val();
+          applyLockState(val);
+          syncChannel?.postMessage({ type: "lock", lock: val });
           granted = true;
         }
       } catch (_) {
-        applyLockState(claimedLock);
-        if (syncChannel) syncChannel.postMessage({ type: "lock", lock: claimedLock });
+        applyLockState(claimed);
+        syncChannel?.postMessage({ type: "lock", lock: claimed });
         granted = true;
       }
 
@@ -1040,17 +1031,14 @@
       const cleared = { holderId: null, holderRole: null, expiresAt: 0 };
       if (lockRef) {
         try {
-          await runTransaction(lockRef, (existing) => {
-            if (existing && existing.holderId === clientId) return null;
-            return existing;
-          });
+          await runTransaction(lockRef, (existing) => (existing && existing.holderId === clientId ? null : existing));
         } catch (_) {}
       }
       applyLockState(cleared);
-      if (syncChannel) syncChannel.postMessage({ type: "lock", lock: cleared });
+      syncChannel?.postMessage({ type: "lock", lock: cleared });
     }
 
-    lockStatusPill.onclick = () => {
+    el.lockStatusPill.onclick = () => {
       if (role === "viewer") return;
       if (!isLockExpired(currentLock) && currentLock.holderId === clientId) {
         releaseExclusiveLock();
@@ -1060,140 +1048,93 @@
     };
 
     if (lockRef) {
-      onValue(lockRef, (snap) => {
-        applyLockState(snap.val());
-      });
+      onValue(lockRef, (snap) => applyLockState(snap.val()));
     }
 
     setInterval(() => {
       if (role !== "viewer" && !isLockExpired(currentLock) && currentLock.holderId === clientId) {
-        const renewed = {
-          holderId: clientId,
-          holderRole: role,
-          expiresAt: Date.now() + LOCK_LEASE_MS
-        };
+        const renewed = { holderId: clientId, holderRole: role, expiresAt: Date.now() + LOCK_LEASE_MS };
         currentLock = renewed;
         if (lockRef) set(lockRef, renewed).catch(() => {});
-        if (syncChannel) syncChannel.postMessage({ type: "lock", lock: renewed });
+        syncChannel?.postMessage({ type: "lock", lock: renewed });
       }
       refreshLockUi();
     }, 1500);
 
-    prevLineBtn.onclick = () => stepLine(-1);
-    nextLineBtn.onclick = () => stepLine(1);
-    resetLineBtn.onclick = () => jumpToLine(0);
-
-    tvUpBtn.onclick = () => stepLine(-1);
-    tvDownBtn.onclick = () => stepLine(1);
-    tvOkBtn.onclick = () => stepLine(1);
-    tvLeftBtn.onclick = () => stepLine(-3);
-    tvRightBtn.onclick = () => stepLine(3);
-    tvHomeBtn.onclick = () => jumpToLine(0);
-    tvReleaseBtn.onclick = releaseExclusiveLock;
-
-    async function stepLine(delta) {
+    // Line Navigation & Remote Search
+    async function moveLine(targetIdx, isRelative = false) {
       if (!lyricLines.length) return;
       const ok = await acquireExclusiveLock();
       if (!ok || !canThisClientControl()) return;
-      setActiveLine(activeIndex + delta);
+      setActiveLine(isRelative ? activeIndex + targetIdx : targetIdx);
     }
 
-    async function jumpToLine(idx) {
-      if (!lyricLines.length) return;
-      const ok = await acquireExclusiveLock();
-      if (!ok || !canThisClientControl()) return;
-      setActiveLine(idx);
-    }
+    el.prevLineBtn.onclick = () => moveLine(-1, true);
+    el.nextLineBtn.onclick = () => moveLine(1, true);
+    el.resetLineBtn.onclick = () => moveLine(0, false);
+    el.tvUpBtn.onclick = () => moveLine(-1, true);
+    el.tvDownBtn.onclick = () => moveLine(1, true);
+    el.tvOkBtn.onclick = () => moveLine(1, true);
+    el.tvLeftBtn.onclick = () => moveLine(-3, true);
+    el.tvRightBtn.onclick = () => moveLine(3, true);
+    el.tvHomeBtn.onclick = () => moveLine(0, false);
 
-    // Guest Remote Search Trigger -> Synced Event to Main
     async function triggerRemoteSearch(rawQuery) {
       const q = (rawQuery || "").trim();
       if (!q) {
-        remoteSearchInput.focus();
+        el.remoteSearchInput.focus();
         return;
       }
       const ok = await acquireExclusiveLock();
       if (!ok || !canThisClientControl()) return;
       const payload = { query: q, nonce: Date.now() };
-      if (roomRef) {
-        set(ref(db, `karaoke_session/${roomId}/searchRequest`), payload).catch(() => {});
-      }
-      if (syncChannel) {
-        syncChannel.postMessage({ type: "search", searchRequest: payload });
-      }
+      publishRoomPatch({ searchRequest: payload });
+      syncChannel?.postMessage({ type: "search", searchRequest: payload });
     }
 
-    remoteSearchBtn.onclick = () => triggerRemoteSearch(remoteSearchInput.value);
-    remoteSearchInput.addEventListener("keydown", (e) => {
+    el.remoteSearchBtn.onclick = () => triggerRemoteSearch(el.remoteSearchInput.value);
+    el.remoteSearchInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") {
         e.preventDefault();
-        triggerRemoteSearch(remoteSearchInput.value);
+        triggerRemoteSearch(el.remoteSearchInput.value);
       }
     });
 
-    if (role === "main") {
-      acquireExclusiveLock();
-    } else {
-      refreshLockUi();
+    // Multi-Catalog Search & Lyric Fetcher (Main)
+    function detectVersionType(title, album) {
+      const text = `${title} ${album}`.toLowerCase();
+      if (text.includes("cover")) return "Cover";
+      if (text.includes("remix")) return "Remix";
+      if (text.includes("acoustic")) return "Acoustic";
+      if (text.includes("live")) return "Live";
+      if (text.includes("karaoke") || text.includes("instrumental")) return "Instrumental";
+      return "Original / Version";
     }
 
-    function escapeHtml(str = "") {
-      return String(str)
-        .replace(/&/g, "&amp;")
-        .replace(/</g, "&lt;")
-        .replace(/>/g, "&gt;")
-        .replace(/"/g, "&quot;");
-    }
-
-    function normalize(str) {
-      return str.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
-    }
-
-    function buildRepeatGroupMap(lines) {
-      const counts = new Map();
-      lines.forEach((line) => {
-        const key = normalize(line);
-        if (key.split(" ").length >= 2) {
-          counts.set(key, (counts.get(key) || 0) + 1);
-        }
-      });
-
-      const groupMap = new Map();
-      let colorIdx = 0;
-      counts.forEach((count, key) => {
-        if (count > 1) {
-          groupMap.set(key, REPEAT_PALETTE[colorIdx % REPEAT_PALETTE.length]);
-          colorIdx++;
-        }
-      });
-      return groupMap;
-    }
-
-    // 1. MULTI-CATALOG SEARCH (MAIN ONLY)
     async function universalSearch(query) {
       if (role !== "main") return;
       const trimmed = query.trim();
       if (!trimmed) return;
-      searchInput.value = trimmed;
-      resultsScroll.innerHTML = `<div class="index-card"><div class="result-title">Searching web &amp; catalogs...</div><div class="result-detail">Query: "${escapeHtml(trimmed)}"</div></div>`;
+      el.searchInput.value = trimmed;
+      el.resultsScroll.innerHTML = `<div class="index-card"><div class="result-title">Searching web &amp; catalogs...</div><div class="result-detail">Query: "${escapeHtml(trimmed)}"</div></div>`;
 
       const [itunesRes, lrcRes] = await Promise.allSettled([
-        fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(trimmed)}&entity=song&limit=20`).then(r => r.json()),
-        fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(trimmed)}`).then(r => r.json())
+        fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(trimmed)}&entity=song&limit=20`).then((r) => r.json()),
+        fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(trimmed)}`).then((r) => r.json())
       ]);
 
       const combined = [];
       const seen = new Set();
 
       if (lrcRes.status === "fulfilled" && Array.isArray(lrcRes.value)) {
-        lrcRes.value.forEach(t => {
+        lrcRes.value.forEach((t) => {
           if (!t.plainLyrics || !t.trackName) return;
           const artistName = t.artistName || "Unknown Artist";
           const albumName = t.albumName || "";
           const key = `${t.trackName.toLowerCase()}|${artistName.toLowerCase()}|${albumName.toLowerCase()}`;
           if (!seen.has(key)) {
             seen.add(key);
-            const lineCount = t.plainLyrics.split(/\r?\n/).map(l => l.trim()).filter(Boolean).length;
+            const lineCount = t.plainLyrics.split(/\r?\n/).map((l) => l.trim()).filter(Boolean).length;
             combined.push({
               title: t.trackName,
               artist: artistName,
@@ -1208,7 +1149,7 @@
       }
 
       if (itunesRes.status === "fulfilled" && Array.isArray(itunesRes.value.results)) {
-        itunesRes.value.results.forEach(item => {
+        itunesRes.value.results.forEach((item) => {
           if (!item.trackName) return;
           const artistName = item.artistName || "Unknown Artist";
           const albumName = item.collectionName || "";
@@ -1231,18 +1172,8 @@
       renderIndexCards(combined, trimmed);
     }
 
-    function detectVersionType(title, album) {
-      const text = `${title} ${album}`.toLowerCase();
-      if (text.includes("cover")) return "Cover";
-      if (text.includes("remix")) return "Remix";
-      if (text.includes("acoustic")) return "Acoustic";
-      if (text.includes("live")) return "Live";
-      if (text.includes("karaoke") || text.includes("instrumental")) return "Instrumental";
-      return "Original / Version";
-    }
-
     function renderIndexCards(items, rawQuery) {
-      resultsScroll.innerHTML = "";
+      el.resultsScroll.innerHTML = "";
 
       const googleCard = document.createElement("button");
       googleCard.type = "button";
@@ -1251,7 +1182,7 @@
       googleCard.onclick = () => {
         window.open(`https://www.google.com/search?q=${encodeURIComponent(rawQuery + " lyrics")}`, "_blank", "noopener,noreferrer");
       };
-      resultsScroll.appendChild(googleCard);
+      el.resultsScroll.appendChild(googleCard);
 
       if (!items.length) {
         const empty = document.createElement("div");
@@ -1260,7 +1191,7 @@
           <div class="result-title">No catalog match</div>
           <div class="result-detail">Query: "${escapeHtml(rawQuery)}" • Tap "G Web Search" to check external lyric sites.</div>
         `;
-        resultsScroll.appendChild(empty);
+        el.resultsScroll.appendChild(empty);
         return;
       }
 
@@ -1280,46 +1211,19 @@
           <div class="result-detail">Album/Source: ${escapeHtml(item.album)} • ${escapeHtml(item.source)}</div>
         `;
         card.onclick = () => loadTrackLyrics(item, card);
-        resultsScroll.appendChild(card);
-
-        if (idx === 0) {
-          firstCard = card;
-        }
+        el.resultsScroll.appendChild(card);
+        if (idx === 0) firstCard = card;
       });
 
-      if (firstCard) {
-        loadTrackLyrics(items[0], firstCard);
-      }
+      if (firstCard) loadTrackLyrics(items[0], firstCard);
     }
 
-    function applySyncedStageState(data) {
-      if (!data || !Array.isArray(data.lines) || !data.lines.length) return;
-      const songChanged = JSON.stringify(data.lines) !== JSON.stringify(lyricLines);
-      currentTitle = data.title || "Untitled";
-      currentArtist = data.artist || "";
-      lyricLines = data.lines;
-      activeIndex = Math.min(Math.max(data.activeIndex || 0, 0), lyricLines.length - 1);
-
-      if (role === "remote") {
-        headerTitle.textContent = currentTitle;
-        headerArtist.textContent = `${currentArtist} • Line ${activeIndex + 1} of ${lyricLines.length}`;
-        return;
-      }
-
-      if (songChanged) {
-        renderAndAutoFitLyrics();
-      } else {
-        updateHighlight();
-      }
-    }
-
-    // 2. MULTI-SOURCE LYRIC FETCHER
     async function loadTrackLyrics(item, cardEl) {
-      document.querySelectorAll(".index-card").forEach(c => c.classList.remove("selected"));
+      document.querySelectorAll(".index-card").forEach((c) => c.classList.remove("selected"));
       if (cardEl) cardEl.classList.add("selected");
 
-      headerTitle.textContent = item.title;
-      headerArtist.textContent = `Fetching lyrics for ${item.artist} (${item.source})...`;
+      el.headerTitle.textContent = item.title;
+      el.headerArtist.textContent = `Fetching lyrics for ${item.artist} (${item.source})...`;
 
       let rawLyrics = item.preloadedLyrics;
       let foundSource = item.source;
@@ -1355,7 +1259,7 @@
         try {
           const res = await fetch(`https://lrclib.net/api/search?q=${encodeURIComponent(cleanTitle)}`);
           const list = await res.json();
-          const match = Array.isArray(list) ? list.find(t => t.plainLyrics) : null;
+          const match = Array.isArray(list) ? list.find((t) => t.plainLyrics) : null;
           if (match) {
             rawLyrics = match.plainLyrics;
             foundSource = `Original Lyrics (${match.artistName})`;
@@ -1364,19 +1268,19 @@
       }
 
       if (!rawLyrics) {
-        headerArtist.textContent = `No auto-lyrics found on servers for "${item.artist}". Tap "G Web Search" above.`;
-        lyricsBox.style.display = "flex";
-        lyricsBox.style.flexDirection = "column";
-        lyricsBox.style.justifyContent = "center";
-        lyricsBox.style.fontSize = "18px";
-        lyricsBox.innerHTML = `<div class="lyric-line active">Lyrics not indexed for this cover. Try another card or search via Google.</div>`;
+        el.headerArtist.textContent = `No auto-lyrics found on servers for "${item.artist}". Tap "G Web Search" above.`;
+        el.lyricsBox.style.display = "flex";
+        el.lyricsBox.style.flexDirection = "column";
+        el.lyricsBox.style.justifyContent = "center";
+        el.lyricsBox.style.fontSize = "18px";
+        el.lyricsBox.innerHTML = `<div class="lyric-line active">Lyrics not indexed for this cover. Try another card or search via Google.</div>`;
         return;
       }
 
       const lines = rawLyrics
         .split(/\r?\n/)
-        .map(l => l.trim())
-        .filter(l => l && !l.startsWith("Paroles de la chanson"));
+        .map((l) => l.trim())
+        .filter((l) => l && !l.startsWith("Paroles de la chanson"));
 
       currentTitle = item.title;
       currentArtist = `${item.artist} • ${item.album} • Source: ${foundSource}`;
@@ -1385,40 +1289,56 @@
 
       renderAndAutoFitLyrics();
 
-      const stageSnapshot = {
+      const updatedAt = Date.now();
+      publishRoomPatch({
         title: currentTitle,
         artist: currentArtist,
         lines,
         activeIndex: 0,
-        updatedAt: Date.now()
-      };
+        updatedAt
+      });
+      syncChannel?.postMessage({
+        type: "stage",
+        stage: { title: currentTitle, artist: currentArtist, lines, activeIndex: 0, updatedAt }
+      });
+    }
 
-      if (roomRef) {
-        set(ref(db, `karaoke_session/${roomId}/title`), currentTitle).catch(() => {});
-        set(ref(db, `karaoke_session/${roomId}/artist`), currentArtist).catch(() => {});
-        set(ref(db, `karaoke_session/${roomId}/lines`), lines).catch(() => {});
-        set(ref(db, `karaoke_session/${roomId}/activeIndex`), 0).catch(() => {});
-        set(ref(db, `karaoke_session/${roomId}/updatedAt`), stageSnapshot.updatedAt).catch(() => {});
+    // Stage State Sync & Auto-Fit Rendering
+    function applySyncedStageState(data) {
+      if (!data || !Array.isArray(data.lines) || !data.lines.length) return;
+      const songChanged = JSON.stringify(data.lines) !== JSON.stringify(lyricLines);
+      currentTitle = data.title || "Untitled";
+      currentArtist = data.artist || "";
+      lyricLines = data.lines;
+      activeIndex = Math.min(Math.max(data.activeIndex || 0, 0), lyricLines.length - 1);
+
+      if (role === "remote") {
+        el.headerTitle.textContent = currentTitle;
+        el.headerArtist.textContent = `${currentArtist} • Line ${activeIndex + 1} of ${lyricLines.length}`;
+        return;
       }
-      if (syncChannel) {
-        syncChannel.postMessage({ type: "stage", stage: stageSnapshot });
+
+      if (songChanged) {
+        renderAndAutoFitLyrics();
+      } else {
+        updateHighlight();
       }
     }
 
-    // 3. REALTIME EVENT & STATE SYNC (NO MIRROR BROADCAST NEEDED)
+    function handleIncomingSearchRequest(req) {
+      if (role !== "main" || !req?.query) return;
+      const nonce = Number(req.nonce || 0);
+      if (nonce > lastHandledSearchNonce) {
+        lastHandledSearchNonce = nonce;
+        universalSearch(req.query);
+      }
+    }
+
     if (roomRef) {
       onValue(roomRef, (snapshot) => {
         const data = snapshot.val();
         if (!data) return;
-
-        if (role === "main" && data.searchRequest && data.searchRequest.query) {
-          const nonce = Number(data.searchRequest.nonce || 0);
-          if (nonce > lastHandledSearchNonce) {
-            lastHandledSearchNonce = nonce;
-            universalSearch(data.searchRequest.query);
-          }
-        }
-
+        handleIncomingSearchRequest(data.searchRequest);
         applySyncedStageState(data);
       });
     }
@@ -1427,28 +1347,32 @@
       syncChannel.onmessage = (event) => {
         const msg = event.data;
         if (!msg) return;
-        if (msg.type === "stage" && msg.stage) {
-          applySyncedStageState(msg.stage);
-        } else if (msg.type === "activeIndex" && typeof msg.activeIndex === "number") {
-          applySyncedStageState({
-            title: currentTitle,
-            artist: currentArtist,
-            lines: lyricLines,
-            activeIndex: msg.activeIndex
-          });
-        } else if (msg.type === "lock") {
-          applyLockState(msg.lock);
-        } else if (msg.type === "search" && role === "main" && msg.searchRequest?.query) {
-          const nonce = Number(msg.searchRequest.nonce || 0);
-          if (nonce > lastHandledSearchNonce) {
-            lastHandledSearchNonce = nonce;
-            universalSearch(msg.searchRequest.query);
-          }
-        }
+        if (msg.type === "stage" && msg.stage) applySyncedStageState(msg.stage);
+        else if (msg.type === "activeIndex" && typeof msg.activeIndex === "number") {
+          applySyncedStageState({ title: currentTitle, artist: currentArtist, lines: lyricLines, activeIndex: msg.activeIndex });
+        } else if (msg.type === "lock") applyLockState(msg.lock);
+        else if (msg.type === "search") handleIncomingSearchRequest(msg.searchRequest);
       };
     }
 
-    // 4. AUTO-FIT FONTS, COLUMN-FIRST FLOW & AUTO-CENTERING
+    function buildRepeatGroupMap(lines) {
+      const counts = new Map();
+      lines.forEach((line) => {
+        const key = normalize(line);
+        if (key.split(" ").length >= 2) counts.set(key, (counts.get(key) || 0) + 1);
+      });
+
+      const groupMap = new Map();
+      let colorIdx = 0;
+      counts.forEach((count, key) => {
+        if (count > 1) {
+          groupMap.set(key, REPEAT_PALETTE[colorIdx % REPEAT_PALETTE.length]);
+          colorIdx++;
+        }
+      });
+      return groupMap;
+    }
+
     function createLyricNode(text, index, repeatMap) {
       const div = document.createElement("div");
       div.className = "lyric-line";
@@ -1461,44 +1385,35 @@
         div.style.setProperty("--repeat-color", repeatMap.get(repeatKey));
       }
 
-      div.onclick = async () => {
-        if (role === "viewer") return;
-        const ok = await acquireExclusiveLock();
-        if (!ok || !canThisClientControl()) return;
-        setActiveLine(index);
-      };
+      div.onclick = () => moveLine(index, false);
       return div;
     }
 
     function renderAndAutoFitLyrics() {
-      headerTitle.textContent = currentTitle;
-      headerArtist.textContent = currentArtist;
-      lyricsBox.innerHTML = "";
-      lyricsBox.style.overflowY = "hidden";
-      lyricsBox.style.overflowX = "hidden";
+      el.headerTitle.textContent = currentTitle;
+      el.headerArtist.textContent = currentArtist;
+      el.lyricsBox.innerHTML = "";
+      el.lyricsBox.style.overflowY = "hidden";
+      el.lyricsBox.style.overflowX = "hidden";
 
       const repeatMap = buildRepeatGroupMap(lyricLines);
       const useTwoCols = lyricLines.length > 28;
 
       if (!useTwoCols) {
-        lyricsBox.style.display = "flex";
-        lyricsBox.style.flexDirection = "column";
-        lyricsBox.style.justifyContent = "space-between";
-        lyricsBox.style.gap = "4px";
-
-        lyricLines.forEach((text, i) => {
-          lyricsBox.appendChild(createLyricNode(text, i, repeatMap));
-        });
+        el.lyricsBox.style.display = "flex";
+        el.lyricsBox.style.flexDirection = "column";
+        el.lyricsBox.style.justifyContent = "space-between";
+        el.lyricsBox.style.gap = "4px";
+        lyricLines.forEach((text, i) => el.lyricsBox.appendChild(createLyricNode(text, i, repeatMap)));
       } else {
         const mid = Math.ceil(lyricLines.length / 2);
-        lyricsBox.style.display = "grid";
-        lyricsBox.style.gridTemplateColumns = "minmax(0, 1fr) minmax(0, 1fr)";
-        lyricsBox.style.gap = "4px 14px";
-        lyricsBox.style.alignItems = "stretch";
+        el.lyricsBox.style.display = "grid";
+        el.lyricsBox.style.gridTemplateColumns = "minmax(0, 1fr) minmax(0, 1fr)";
+        el.lyricsBox.style.gap = "4px 14px";
+        el.lyricsBox.style.alignItems = "stretch";
 
         const leftCol = document.createElement("div");
         const rightCol = document.createElement("div");
-
         [leftCol, rightCol].forEach((col) => {
           col.style.display = "flex";
           col.style.flexDirection = "column";
@@ -1508,24 +1423,22 @@
 
         lyricLines.forEach((text, i) => {
           const node = createLyricNode(text, i, repeatMap);
-          if (i < mid) {
-            leftCol.appendChild(node);
-          } else {
-            rightCol.appendChild(node);
-          }
+          if (i < mid) leftCol.appendChild(node);
+          else rightCol.appendChild(node);
         });
 
-        lyricsBox.appendChild(leftCol);
-        lyricsBox.appendChild(rightCol);
+        el.lyricsBox.appendChild(leftCol);
+        el.lyricsBox.appendChild(rightCol);
       }
 
-      const minFont = 12;
-      let low = minFont, high = 42, best = minFont;
+      let low = 12;
+      let high = 42;
+      let best = 12;
 
       while (low <= high) {
         const midFont = Math.floor((low + high) / 2);
-        lyricsBox.style.fontSize = `${midFont}px`;
-        if (lyricsBox.scrollHeight <= lyricsBox.clientHeight && lyricsBox.scrollWidth <= lyricsBox.clientWidth) {
+        el.lyricsBox.style.fontSize = `${midFont}px`;
+        if (el.lyricsBox.scrollHeight <= el.lyricsBox.clientHeight && el.lyricsBox.scrollWidth <= el.lyricsBox.clientWidth) {
           best = midFont;
           low = midFont + 1;
         } else {
@@ -1533,43 +1446,28 @@
         }
       }
 
-      lyricsBox.style.fontSize = `${best}px`;
-
-      if (lyricsBox.scrollHeight > lyricsBox.clientHeight) {
-        lyricsBox.style.justifyContent = "flex-start";
-        lyricsBox.style.overflowY = "auto";
+      el.lyricsBox.style.fontSize = `${best}px`;
+      if (el.lyricsBox.scrollHeight > el.lyricsBox.clientHeight) {
+        el.lyricsBox.style.justifyContent = "flex-start";
+        el.lyricsBox.style.overflowY = "auto";
       }
 
       updateHighlight(true);
     }
 
     function centerActiveLyric(instant = false) {
-      const activeEl = lyricsBox.querySelector(".lyric-line.active");
+      const activeEl = el.lyricsBox.querySelector(".lyric-line.active");
       if (!activeEl) return;
-      activeEl.scrollIntoView({
-        behavior: instant ? "auto" : "smooth",
-        block: "center",
-        inline: "nearest"
-      });
+      activeEl.scrollIntoView({ behavior: instant ? "auto" : "smooth", block: "center", inline: "nearest" });
     }
 
     function updateHighlight(instantScroll = false) {
-      const nodes = lyricsBox.querySelectorAll(".lyric-line");
-      nodes.forEach((node) => {
+      el.lyricsBox.querySelectorAll(".lyric-line").forEach((node) => {
         const idx = Number(node.dataset.index);
         node.classList.toggle("active", idx === activeIndex);
         node.classList.toggle("done", idx < activeIndex);
       });
       centerActiveLyric(instantScroll);
-    }
-
-    if (window.visualViewport) {
-      window.visualViewport.addEventListener("resize", () => {
-        if (lyricLines.length) centerActiveLyric(true);
-      });
-      window.visualViewport.addEventListener("scroll", () => {
-        if (lyricLines.length) centerActiveLyric(true);
-      });
     }
 
     function setActiveLine(idx) {
@@ -1578,32 +1476,25 @@
       if (clamped === activeIndex) return;
       activeIndex = clamped;
       updateHighlight();
-      if (roomRef) {
-        set(ref(db, `karaoke_session/${roomId}/activeIndex`), activeIndex).catch(() => {});
-      }
-      if (syncChannel) {
-        syncChannel.postMessage({ type: "activeIndex", activeIndex });
-      }
+      publishRoomPatch({ activeIndex });
+      syncChannel?.postMessage({ type: "activeIndex", activeIndex });
     }
 
-    // 5. FULL-SCREEN STAGE MODE
-    async function enterFullScreen() {
-      document.body.classList.add("is-fullscreen");
-      if (document.documentElement.requestFullscreen && !document.fullscreenElement) {
-        try { await document.documentElement.requestFullscreen(); } catch (_) {}
-      }
+    // Fullscreen & Share UI
+    async function setFullScreenMode(enable) {
+      document.body.classList.toggle("is-fullscreen", enable);
+      try {
+        if (enable && document.documentElement.requestFullscreen && !document.fullscreenElement) {
+          await document.documentElement.requestFullscreen();
+        } else if (!enable && document.fullscreenElement) {
+          await document.exitFullscreen();
+        }
+      } catch (_) {}
       if (lyricLines.length) setTimeout(renderAndAutoFitLyrics, 80);
     }
 
-    async function exitFullScreen() {
-      document.body.classList.remove("is-fullscreen");
-      if (document.fullscreenElement) {
-        try { await document.exitFullscreen(); } catch (_) {}
-      }
-      if (lyricLines.length) setTimeout(renderAndAutoFitLyrics, 80);
-    }
-
-    exitFsBtn.onclick = exitFullScreen;
+    el.fsBtn.onclick = () => setFullScreenMode(true);
+    el.exitFsBtn.onclick = () => setFullScreenMode(false);
     document.addEventListener("fullscreenchange", () => {
       if (!document.fullscreenElement) {
         document.body.classList.remove("is-fullscreen");
@@ -1611,7 +1502,17 @@
       }
     });
 
-    // 6. SEQUENCE-FIRST VOICE RECOGNITION & HIGHLIGHTING (MAIN ONLY)
+    el.copyViewerBtn.onclick = () => copyText(getRoleShareUrl("viewer"), el.copyViewerBtn);
+    el.copyRemoteBtn.onclick = () => copyText(getRoleShareUrl("remote"), el.copyRemoteBtn);
+    el.qrCopyBtn.onclick = () => copyText(activeModalUrl, el.qrCopyBtn);
+    el.qrViewerBtn.onclick = () => openQrModal("Guest View QR (View-Only Sync)", getRoleShareUrl("viewer"));
+    el.qrRemoteBtn.onclick = () => openQrModal("Guest Remote QR (TV Remote)", getRoleShareUrl("remote"));
+    el.qrCloseBtn.onclick = () => el.qrModal.classList.remove("open");
+    el.qrModal.addEventListener("click", (e) => {
+      if (e.target === el.qrModal) el.qrModal.classList.remove("open");
+    });
+
+    // Voice Recognition (Main)
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let isListening = false;
@@ -1620,10 +1521,10 @@
       recognition = new SpeechRecognition();
       recognition.continuous = true;
       recognition.interimResults = true;
-      recognition.lang = langSelect.value;
+      recognition.lang = el.langSelect.value;
 
-      langSelect.onchange = () => {
-        recognition.lang = langSelect.value;
+      el.langSelect.onchange = () => {
+        recognition.lang = el.langSelect.value;
         if (isListening) recognition.stop();
       };
 
@@ -1663,20 +1564,15 @@
 
         const coverage = hits / lineWords.length;
         const stepDistance = i - activeIndex;
-
-        let sequenceBonus = 0;
-        if (stepDistance === 0) sequenceBonus = 0.6;
-        else if (stepDistance === 1) sequenceBonus = 0.85;
-        else if (stepDistance === 2) sequenceBonus = 0.45;
-        else sequenceBonus = -0.35 * (stepDistance - 2);
-
-        const rawMatchStrength = hits * 0.55 + coverage * 1.4;
-        const totalScore = rawMatchStrength + sequenceBonus;
-
-        const meetsJumpThreshold =
-          stepDistance <= 2
-            ? hits >= 2 || coverage >= 0.55
-            : hits >= 3 || coverage >= 0.75;
+        const sequenceBonus = stepDistance === 0
+          ? 0.6
+          : stepDistance === 1
+            ? 0.85
+            : stepDistance === 2
+              ? 0.45
+              : -0.35 * (stepDistance - 2);
+        const totalScore = hits * 0.55 + coverage * 1.4 + sequenceBonus;
+        const meetsJumpThreshold = stepDistance <= 2 ? hits >= 2 || coverage >= 0.55 : hits >= 3 || coverage >= 0.75;
 
         if (meetsJumpThreshold && totalScore > bestTotalScore) {
           bestTotalScore = totalScore;
@@ -1686,36 +1582,52 @@
 
       if (bestIdx !== activeIndex) {
         const ok = await acquireExclusiveLock();
-        if (ok && canThisClientControl()) {
-          setActiveLine(bestIdx);
-        }
+        if (ok && canThisClientControl()) setActiveLine(bestIdx);
       }
     }
 
-    micBtn.onclick = async () => {
+    el.micBtn.onclick = async () => {
       if (role !== "main") return;
       if (!recognition) return alert("SpeechRecognition not supported in this browser.");
       isListening = !isListening;
       if (isListening) {
         await acquireExclusiveLock();
-        recognition.lang = langSelect.value;
+        recognition.lang = el.langSelect.value;
         try {
           recognition.start();
-          micBtn.textContent = "Listening...";
-          micBtn.classList.add("listening");
+          el.micBtn.textContent = "Listening...";
+          el.micBtn.classList.add("listening");
         } catch (_) {
           isListening = false;
         }
       } else {
         recognition.stop();
-        micBtn.textContent = "Mic Off";
-        micBtn.classList.remove("listening");
+        el.micBtn.textContent = "Mic Off";
+        el.micBtn.classList.remove("listening");
       }
     };
 
-    searchBtn.onclick = () => universalSearch(searchInput.value);
-    searchInput.addEventListener("keydown", e => { if (e.key === "Enter") universalSearch(searchInput.value); });
-    window.addEventListener("resize", () => { if (lyricLines.length) renderAndAutoFitLyrics(); });
+    // Search Input & Viewport Listeners
+    el.searchInput.addEventListener("pointerdown", () => el.searchInput.focus({ preventScroll: true }));
+    el.searchBtn.onclick = () => universalSearch(el.searchInput.value);
+    el.searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") universalSearch(el.searchInput.value);
+    });
+
+    window.addEventListener("resize", () => {
+      if (lyricLines.length) renderAndAutoFitLyrics();
+    });
+    if (window.visualViewport) {
+      window.visualViewport.addEventListener("resize", () => {
+        if (lyricLines.length) centerActiveLyric(true);
+      });
+      window.visualViewport.addEventListener("scroll", () => {
+        if (lyricLines.length) centerActiveLyric(true);
+      });
+    }
+
+    if (role === "main") acquireExclusiveLock();
+    else refreshLockUi();
   </script>
 </body>
 </html>
