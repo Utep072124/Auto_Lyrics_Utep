@@ -66,6 +66,7 @@
     body.role-viewer .remote-deck,
     body.role-viewer #mic-btn,
     body.role-viewer #search-btn,
+    body.role-viewer #search-lock-btn,
     body.role-viewer #lang-select {
       display: none !important;
     }
@@ -75,11 +76,10 @@
     body.role-remote .results-scroll,
     body.role-remote #mic-btn,
     body.role-remote #search-btn,
+    body.role-remote #search-lock-btn,
     body.role-remote #lang-select,
     body.role-remote #fs-btn,
-    body.role-remote #copy-viewer-btn,
     body.role-remote #qr-viewer-btn,
-    body.role-remote #copy-remote-btn,
     body.role-remote #qr-remote-btn,
     body.role-remote #prev-line-btn,
     body.role-remote #next-line-btn,
@@ -136,9 +136,13 @@
       flex-shrink: 0;
       white-space: nowrap;
     }
-    select:hover, button.ctrl-btn:hover {
+    select:hover, button.ctrl-btn:hover:not(:disabled) {
       background: #ffffff;
       border-color: #64748b;
+    }
+    button.ctrl-btn:disabled {
+      opacity: 0.52;
+      cursor: not-allowed;
     }
 
     button.primary {
@@ -146,7 +150,7 @@
       color: #ffffff;
       border-color: var(--accent);
     }
-    button.primary:hover {
+    button.primary:hover:not(:disabled) {
       background: var(--accent-dark);
       border-color: var(--accent-dark);
     }
@@ -156,6 +160,12 @@
       color: #ffffff;
       border-color: #dc2626;
       box-shadow: 0 0 0 3px rgba(220, 38, 38, 0.22);
+    }
+
+    #search-lock-btn.is-locked {
+      background: #fef3c7;
+      border-color: #d97706;
+      color: #92400e;
     }
 
     #fs-btn {
@@ -187,11 +197,16 @@
       font-size: 13px;
       font-weight: 600;
       outline: none;
-      transition: border-color 0.15s, background 0.15s;
+      transition: border-color 0.15s, background 0.15s, opacity 0.15s;
     }
-    input:focus {
+    input:focus:not(:disabled) {
       border-color: var(--accent);
       background: #ffffff;
+    }
+    input:disabled {
+      background: #e2e8f0;
+      color: #64748b;
+      cursor: not-allowed;
     }
     input::placeholder {
       color: #64748b;
@@ -216,6 +231,7 @@
       align-items: stretch;
       gap: 6px;
       margin-top: 6px;
+      touch-action: none;
     }
 
     .remote-search-row {
@@ -325,6 +341,14 @@
       background: #fef3c7;
       border-color: #d97706;
       color: #92400e;
+    }
+
+    #remote-fs-btn {
+      display: none;
+    }
+    body.role-remote #remote-fs-btn {
+      display: inline-flex;
+      align-items: center;
     }
 
     .lock-pill {
@@ -521,6 +545,29 @@
       z-index: 1;
     }
 
+    .fs-banner {
+      display: none;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
+      border-radius: 10px;
+      border: 1.5px solid #0284c7;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 12px;
+      font-weight: 800;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .fs-banner:hover {
+      background: #bae6fd;
+    }
+    body.is-fullscreen .fs-banner {
+      display: none !important;
+    }
+
     body.is-fullscreen {
       background: #475569;
     }
@@ -709,6 +756,7 @@
         <option value="fil-PH">PH/TL</option>
       </select>
       <button id="search-btn" class="ctrl-btn primary" type="button">Search</button>
+      <button id="search-lock-btn" class="ctrl-btn" type="button" style="display:none;">🔓 Lock Search</button>
       <button id="mic-btn" class="ctrl-btn" type="button">Mic Off</button>
       <button id="fs-btn" class="ctrl-btn" type="button">⛶ Full Screen</button>
     </div>
@@ -753,11 +801,9 @@
         <button id="next-line-btn" class="remote-card" type="button">▼ Next Line</button>
         <button id="reset-line-btn" class="remote-card" type="button">⏮ Line 1</button>
 
-        <button id="copy-viewer-btn" class="remote-card sync-accent" type="button">🔗 Copy Guest View</button>
         <button id="qr-viewer-btn" class="remote-card sync-accent" type="button">📱 Guest View QR</button>
-
-        <button id="copy-remote-btn" class="remote-card remote-accent" type="button">🎮 Copy Guest Remote</button>
         <button id="qr-remote-btn" class="remote-card remote-accent" type="button">📲 Guest Remote QR</button>
+        <button id="remote-fs-btn" class="remote-card sync-accent" type="button">⛶ Main Full Screen</button>
 
         <button id="lock-status-pill" class="lock-pill" type="button" title="Tap to claim or release control">Control: Main Active</button>
       </div>
@@ -767,6 +813,10 @@
   </div>
 
   <main id="portrait-stage">
+    <div id="fs-gesture-banner" class="fs-banner" role="button" tabindex="0">
+      ⛶ Remote requested Full Screen — Tap here to enter Full Screen
+    </div>
+
     <div class="song-header">
       <h2 id="header-title">Session Flies Lyric Stage</h2>
       <p id="header-artist">Searches global catalogs + lyric sites &amp; auto-fits to portrait view</p>
@@ -806,8 +856,12 @@
       brandBadge: document.getElementById("brand-badge"),
       searchInput: document.getElementById("search-input"),
       searchBtn: document.getElementById("search-btn"),
+      searchLockBtn: document.getElementById("search-lock-btn"),
+      remoteDeck: document.getElementById("remote-deck"),
       remoteSearchInput: document.getElementById("remote-search-input"),
       remoteSearchBtn: document.getElementById("remote-search-btn"),
+      remoteFsBtn: document.getElementById("remote-fs-btn"),
+      fsGestureBanner: document.getElementById("fs-gesture-banner"),
       langSelect: document.getElementById("lang-select"),
       resultsScroll: document.getElementById("results-scroll"),
       lyricsBox: document.getElementById("lyrics-box"),
@@ -825,9 +879,7 @@
       prevLineBtn: document.getElementById("prev-line-btn"),
       nextLineBtn: document.getElementById("next-line-btn"),
       resetLineBtn: document.getElementById("reset-line-btn"),
-      copyViewerBtn: document.getElementById("copy-viewer-btn"),
       qrViewerBtn: document.getElementById("qr-viewer-btn"),
-      copyRemoteBtn: document.getElementById("copy-remote-btn"),
       qrRemoteBtn: document.getElementById("qr-remote-btn"),
       lockStatusPill: document.getElementById("lock-status-pill"),
       qrModal: document.getElementById("qr-modal"),
@@ -870,7 +922,9 @@
     let currentArtist = "";
     let activeIndex = 0;
     let lastHandledSearchNonce = 0;
+    let lastFsNonce = 0;
     let activeModalUrl = "";
+    let searchLockedByActiveLyrics = false;
 
     let currentLock = {
       holderId: role === "main" ? clientId : null,
@@ -928,6 +982,39 @@
       }
     }
 
+    // Search Box Lock When Lyrics Are Active
+    function syncSearchLockState() {
+      const hasActiveSong = lyricLines.length > 0;
+      if (!hasActiveSong) {
+        searchLockedByActiveLyrics = false;
+      } else if (role === "main" && !el.searchLockBtn.dataset.manualUnlock) {
+        searchLockedByActiveLyrics = true;
+      }
+
+      const locked = role === "main" && hasActiveSong && searchLockedByActiveLyrics;
+      el.searchInput.readOnly = locked;
+      el.searchInput.disabled = locked;
+      el.searchBtn.disabled = locked;
+
+      el.searchLockBtn.style.display = role === "main" && hasActiveSong ? "inline-block" : "none";
+      el.searchLockBtn.classList.toggle("is-locked", locked);
+      el.searchLockBtn.textContent = locked ? "🔒 Search Locked" : "🔓 Lock Search";
+    }
+
+    el.searchLockBtn.onclick = () => {
+      if (!lyricLines.length) return;
+      if (searchLockedByActiveLyrics) {
+        searchLockedByActiveLyrics = false;
+        el.searchLockBtn.dataset.manualUnlock = "1";
+        syncSearchLockState();
+        el.searchInput.focus();
+      } else {
+        delete el.searchLockBtn.dataset.manualUnlock;
+        searchLockedByActiveLyrics = true;
+        syncSearchLockState();
+      }
+    };
+
     // Controller Lock Management
     function isLockExpired(lockObj) {
       return !lockObj || !lockObj.holderId || Date.now() > (lockObj.expiresAt || 0);
@@ -953,11 +1040,11 @@
 
       [
         el.prevLineBtn, el.nextLineBtn, el.resetLineBtn,
-        el.tvUpBtn, el.tvDownBtn, el.tvLeftBtn, el.tvRightBtn, el.tvOkBtn, el.tvHomeBtn
+        el.tvUpBtn, el.tvDownBtn, el.tvLeftBtn, el.tvRightBtn, el.tvOkBtn, el.tvHomeBtn,
+        el.remoteSearchBtn, el.remoteFsBtn
       ].forEach((btn) => {
         if (btn) btn.disabled = !canControl;
       });
-      if (el.remoteSearchBtn) el.remoteSearchBtn.disabled = !canControl;
 
       el.lockStatusPill.classList.remove("locked-other", "owned");
 
@@ -1061,7 +1148,7 @@
       refreshLockUi();
     }, 1500);
 
-    // Line Navigation & Remote Search
+    // Line Navigation, Remote Gestures & Remote Fullscreen
     async function moveLine(targetIdx, isRelative = false) {
       if (!lyricLines.length) return;
       const ok = await acquireExclusiveLock();
@@ -1078,6 +1165,62 @@
     el.tvLeftBtn.onclick = () => moveLine(-3, true);
     el.tvRightBtn.onclick = () => moveLine(3, true);
     el.tvHomeBtn.onclick = () => moveLine(0, false);
+
+    let wheelAccum = 0;
+    let touchStartY = null;
+
+    el.remoteDeck.addEventListener("wheel", (e) => {
+      if (role !== "remote" || !lyricLines.length) return;
+      e.preventDefault();
+      wheelAccum += e.deltaY;
+      if (wheelAccum >= 45) {
+        wheelAccum = 0;
+        moveLine(1, true);
+      } else if (wheelAccum <= -45) {
+        wheelAccum = 0;
+        moveLine(-1, true);
+      }
+    }, { passive: false });
+
+    el.remoteDeck.addEventListener("touchstart", (e) => {
+      if (role !== "remote" || !e.touches.length) return;
+      touchStartY = e.touches[0].clientY;
+    }, { passive: true });
+
+    el.remoteDeck.addEventListener("touchmove", (e) => {
+      if (role !== "remote" || touchStartY === null || !e.touches.length) return;
+      const dy = touchStartY - e.touches[0].clientY;
+      if (Math.abs(dy) >= 28) {
+        touchStartY = e.touches[0].clientY;
+        moveLine(dy > 0 ? 1 : -1, true);
+      }
+    }, { passive: true });
+
+    el.remoteDeck.addEventListener("touchend", () => {
+      touchStartY = null;
+    });
+
+    el.remoteFsBtn.onclick = async () => {
+      const ok = await acquireExclusiveLock();
+      if (!ok || !canThisClientControl()) return;
+      const payload = { active: true, nonce: Date.now() };
+      publishRoomPatch({ fullscreenRequest: payload });
+      syncChannel?.postMessage({ type: "fullscreen", fullscreenRequest: payload });
+    };
+
+    async function handleIncomingFullscreenRequest(req) {
+      if (role !== "main" || !req?.active) return;
+      const nonce = Number(req.nonce || 0);
+      if (nonce <= lastFsNonce) return;
+      lastFsNonce = nonce;
+      await setFullScreenMode(true);
+      el.fsGestureBanner.style.display = document.fullscreenElement ? "none" : "flex";
+    }
+
+    el.fsGestureBanner.onclick = async () => {
+      el.fsGestureBanner.style.display = "none";
+      await setFullScreenMode(true);
+    };
 
     async function triggerRemoteSearch(rawQuery) {
       const q = (rawQuery || "").trim();
@@ -1282,6 +1425,7 @@
         .map((l) => l.trim())
         .filter((l) => l && !l.startsWith("Paroles de la chanson"));
 
+      delete el.searchLockBtn.dataset.manualUnlock;
       currentTitle = item.title;
       currentArtist = `${item.artist} • ${item.album} • Source: ${foundSource}`;
       lyricLines = lines;
@@ -1330,6 +1474,7 @@
       const nonce = Number(req.nonce || 0);
       if (nonce > lastHandledSearchNonce) {
         lastHandledSearchNonce = nonce;
+        delete el.searchLockBtn.dataset.manualUnlock;
         universalSearch(req.query);
       }
     }
@@ -1339,6 +1484,7 @@
         const data = snapshot.val();
         if (!data) return;
         handleIncomingSearchRequest(data.searchRequest);
+        handleIncomingFullscreenRequest(data.fullscreenRequest);
         applySyncedStageState(data);
       });
     }
@@ -1352,6 +1498,7 @@
           applySyncedStageState({ title: currentTitle, artist: currentArtist, lines: lyricLines, activeIndex: msg.activeIndex });
         } else if (msg.type === "lock") applyLockState(msg.lock);
         else if (msg.type === "search") handleIncomingSearchRequest(msg.searchRequest);
+        else if (msg.type === "fullscreen") handleIncomingFullscreenRequest(msg.fullscreenRequest);
       };
     }
 
@@ -1390,6 +1537,7 @@
     }
 
     function renderAndAutoFitLyrics() {
+      syncSearchLockState();
       el.headerTitle.textContent = currentTitle;
       el.headerArtist.textContent = currentArtist;
       el.lyricsBox.innerHTML = "";
@@ -1502,8 +1650,6 @@
       }
     });
 
-    el.copyViewerBtn.onclick = () => copyText(getRoleShareUrl("viewer"), el.copyViewerBtn);
-    el.copyRemoteBtn.onclick = () => copyText(getRoleShareUrl("remote"), el.copyRemoteBtn);
     el.qrCopyBtn.onclick = () => copyText(activeModalUrl, el.qrCopyBtn);
     el.qrViewerBtn.onclick = () => openQrModal("Guest View QR (View-Only Sync)", getRoleShareUrl("viewer"));
     el.qrRemoteBtn.onclick = () => openQrModal("Guest Remote QR (TV Remote)", getRoleShareUrl("remote"));
@@ -1608,7 +1754,9 @@
     };
 
     // Search Input & Viewport Listeners
-    el.searchInput.addEventListener("pointerdown", () => el.searchInput.focus({ preventScroll: true }));
+    el.searchInput.addEventListener("pointerdown", () => {
+      if (!el.searchInput.disabled) el.searchInput.focus({ preventScroll: true });
+    });
     el.searchBtn.onclick = () => universalSearch(el.searchInput.value);
     el.searchInput.addEventListener("keydown", (e) => {
       if (e.key === "Enter") universalSearch(el.searchInput.value);
