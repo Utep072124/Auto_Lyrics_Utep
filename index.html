@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Session &amp; Flies — Lyric Teleprompter</title>
+  <title>Session Flies — Lyric Teleprompter</title>
   <link rel="icon" type="image/jpeg" href="./icon.jpg" />
   <link rel="apple-touch-icon" href="./icon.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -74,8 +74,7 @@
       display: none;
     }
 
-    /* Text-Only Session & Flies Launcher Trigger */
-    .launcher-btn {
+    .brand-tag {
       display: inline-flex;
       align-items: center;
       justify-content: center;
@@ -84,60 +83,11 @@
       border: 1.5px solid #1e293b;
       background: #0f172a;
       color: #f8fafc;
-      font-family: inherit;
       font-weight: 800;
       font-size: 10.5px;
       letter-spacing: 0.02em;
-      cursor: pointer;
       flex-shrink: 0;
       white-space: nowrap;
-      transition: background 0.15s ease, border-color 0.15s ease;
-    }
-    .launcher-btn:hover {
-      background: #1e293b;
-      border-color: #38bdf8;
-    }
-    .launcher-btn.open {
-      border-color: #38bdf8;
-      box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
-    }
-
-    /* Launcher Quick-Action Drawer */
-    .launcher-drawer {
-      display: none;
-      max-width: 960px;
-      margin: 7px auto 0;
-      padding: 7px 9px;
-      background: #94a3b8;
-      border: 1px solid #64748b;
-      border-radius: 9px;
-      gap: 6px;
-      flex-wrap: wrap;
-      align-items: center;
-    }
-    .launcher-drawer.open {
-      display: flex;
-    }
-    .launcher-label {
-      font-size: 11px;
-      font-weight: 800;
-      color: #0f172a;
-      margin-right: 2px;
-    }
-    .quick-launch-chip {
-      padding: 5px 10px;
-      border-radius: 7px;
-      border: 1px solid #475569;
-      background: #f8fafc;
-      color: #0f172a;
-      font-family: inherit;
-      font-size: 11px;
-      font-weight: 700;
-      cursor: pointer;
-    }
-    .quick-launch-chip:hover {
-      background: #eff6ff;
-      border-color: var(--accent);
     }
 
     select, button.ctrl-btn {
@@ -216,6 +166,48 @@
       color: #64748b;
     }
 
+    /* Remote Controller & Guest Share Cards */
+    .remote-deck {
+      display: flex;
+      gap: 6px;
+      overflow-x: auto;
+      max-width: 960px;
+      margin: 7px auto 0;
+      padding-bottom: 2px;
+      scrollbar-width: none;
+      align-items: center;
+    }
+    .remote-deck::-webkit-scrollbar {
+      display: none;
+    }
+
+    .remote-card {
+      flex: 0 0 auto;
+      padding: 6px 10px;
+      border-radius: 9px;
+      border: 1.5px solid #64748b;
+      background: var(--card-surface);
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 11px;
+      font-weight: 800;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: all 0.15s ease;
+    }
+    .remote-card:hover {
+      background: #ffffff;
+      border-color: var(--accent);
+    }
+    .remote-card:active {
+      transform: scale(0.97);
+    }
+    .remote-card.sync-accent {
+      background: #e0f2fe;
+      border-color: #0284c7;
+      color: #0369a1;
+    }
+
     /* Scrollable Detailed Search Results Strip */
     .results-scroll {
       display: flex;
@@ -223,7 +215,7 @@
       overflow-x: auto;
       overflow-y: hidden;
       max-width: 960px;
-      margin: 8px auto 0;
+      margin: 7px auto 0;
       padding-bottom: 4px;
       scrollbar-width: thin;
       -webkit-overflow-scrolling: touch;
@@ -463,6 +455,58 @@
       border-left: 4px solid var(--repeat-color, transparent);
     }
 
+    /* Guest QR Share Modal */
+    .qr-modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.65);
+      z-index: 60;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+    }
+    .qr-modal.open {
+      display: flex;
+    }
+    .qr-box {
+      background: #f8fafc;
+      border: 1.5px solid #475569;
+      border-radius: 14px;
+      padding: 18px;
+      max-width: 320px;
+      width: 100%;
+      text-align: center;
+      box-shadow: 0 12px 32px rgba(15, 23, 42, 0.35);
+    }
+    .qr-box h3 {
+      font-size: 15px;
+      font-weight: 800;
+      color: var(--text-dark);
+      margin-bottom: 4px;
+    }
+    .qr-box p {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--text-muted);
+      margin-bottom: 12px;
+      word-break: break-all;
+    }
+    .qr-box img {
+      width: 190px;
+      height: 190px;
+      border-radius: 10px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      margin: 0 auto 12px;
+      display: block;
+    }
+    .qr-actions {
+      display: flex;
+      gap: 8px;
+      justify-content: center;
+    }
+
     /* Floating Fullscreen Exit Button */
     #exit-fs-btn {
       display: none;
@@ -492,11 +536,21 @@
 
   <button id="exit-fs-btn" type="button">✕ Exit Full Screen</button>
 
+  <div id="qr-modal" class="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-title">
+    <div class="qr-box">
+      <h3 id="qr-title">Guest Sync QR Code</h3>
+      <p id="qr-url-text"></p>
+      <img id="qr-img" alt="Guest Sync QR Code" />
+      <div class="qr-actions">
+        <button id="qr-copy-btn" class="ctrl-btn primary" type="button">Copy Link</button>
+        <button id="qr-close-btn" class="ctrl-btn" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
   <div class="top-bar">
     <div class="controls-row">
-      <button id="launcher-btn" class="launcher-btn" type="button" title="Session &amp; Flies Launcher">
-        SESSION &amp; FLIES
-      </button>
+      <span class="brand-tag">SESSION FLIES</span>
       <select id="lang-select" title="Voice Language">
         <option value="en-US">EN</option>
         <option value="fil-PH">PH/TL</option>
@@ -510,12 +564,12 @@
       <input id="search-input" type="text" placeholder="Search song, artist, cover, or lyric snippet..." />
     </div>
 
-    <div id="launcher-drawer" class="launcher-drawer">
-      <span class="launcher-label">Launcher:</span>
-      <button class="quick-launch-chip" type="button" data-action="focus-search">🔍 Search Bar</button>
-      <button class="quick-launch-chip" type="button" data-action="reset-line">⏮ Line 1</button>
-      <button class="quick-launch-chip" type="button" data-action="fullscreen">⛶ Stage Fullscreen</button>
-      <button class="quick-launch-chip" type="button" data-action="toggle-mic">🎤 Toggle Voice</button>
+    <div class="remote-deck" aria-label="Remote line controller and guest sync">
+      <button id="prev-line-btn" class="remote-card" type="button">▲ Prev Line</button>
+      <button id="next-line-btn" class="remote-card" type="button">▼ Next Line</button>
+      <button id="reset-line-btn" class="remote-card" type="button">⏮ Line 1</button>
+      <button id="copy-link-btn" class="remote-card sync-accent" type="button">🔗 Copy Guest Link</button>
+      <button id="qr-btn" class="remote-card sync-accent" type="button">📱 QR Code</button>
     </div>
 
     <div id="results-scroll" class="results-scroll" aria-label="Search results"></div>
@@ -523,7 +577,7 @@
 
   <main id="portrait-stage">
     <div class="song-header">
-      <h2 id="header-title">Session &amp; Flies Lyric Stage</h2>
+      <h2 id="header-title">Session Flies Lyric Stage</h2>
       <p id="header-artist">Searches global catalogs + lyric sites &amp; auto-fits to portrait view</p>
     </div>
     <div id="lyrics-box">
@@ -543,7 +597,8 @@
       projectId: "YOUR_PROJECT"
     };
 
-    const LAUNCHER_SHORTCUTS = [];
+    const urlParams = new URLSearchParams(window.location.search);
+    const roomId = (urlParams.get("room") || "default_room").replace(/[^a-zA-Z0-9_-]/g, "") || "default_room";
 
     let db = null;
     let roomRef = null;
@@ -553,7 +608,7 @@
       try {
         const app = initializeApp(firebaseConfig);
         db = getDatabase(app);
-        roomRef = ref(db, "karaoke_session/default_room");
+        roomRef = ref(db, `karaoke_session/${roomId}`);
       } catch (err) {
         console.warn("Firebase init skipped:", err);
       }
@@ -573,8 +628,6 @@
     let currentArtist = "";
     let activeIndex = 0;
 
-    const launcherBtn = document.getElementById("launcher-btn");
-    const launcherDrawer = document.getElementById("launcher-drawer");
     const searchInput = document.getElementById("search-input");
     const searchBtn = document.getElementById("search-btn");
     const langSelect = document.getElementById("lang-select");
@@ -586,40 +639,61 @@
     const exitFsBtn = document.getElementById("exit-fs-btn");
     const fsBtn = document.getElementById("fs-btn");
 
+    const prevLineBtn = document.getElementById("prev-line-btn");
+    const nextLineBtn = document.getElementById("next-line-btn");
+    const resetLineBtn = document.getElementById("reset-line-btn");
+    const copyLinkBtn = document.getElementById("copy-link-btn");
+    const qrBtn = document.getElementById("qr-btn");
+    const qrModal = document.getElementById("qr-modal");
+    const qrImg = document.getElementById("qr-img");
+    const qrUrlText = document.getElementById("qr-url-text");
+    const qrCopyBtn = document.getElementById("qr-copy-btn");
+    const qrCloseBtn = document.getElementById("qr-close-btn");
+
     fsBtn.onclick = enterFullScreen;
 
-    launcherBtn.onclick = () => {
-      const isOpen = launcherDrawer.classList.toggle("open");
-      launcherBtn.classList.toggle("open", isOpen);
+    function getShareUrl() {
+      const base = `${window.location.origin}${window.location.pathname}`;
+      return `${base}?room=${encodeURIComponent(roomId)}`;
+    }
+
+    async function copyShareLink(triggerBtn) {
+      const shareUrl = getShareUrl();
+      try {
+        await navigator.clipboard.writeText(shareUrl);
+      } catch (_) {
+        const temp = document.createElement("input");
+        temp.value = shareUrl;
+        document.body.appendChild(temp);
+        temp.select();
+        document.execCommand("copy");
+        document.body.removeChild(temp);
+      }
+      if (triggerBtn) {
+        const orig = triggerBtn.textContent;
+        triggerBtn.textContent = "✓ Copied!";
+        setTimeout(() => { triggerBtn.textContent = orig; }, 1400);
+      }
+    }
+
+    copyLinkBtn.onclick = () => copyShareLink(copyLinkBtn);
+    qrCopyBtn.onclick = () => copyShareLink(qrCopyBtn);
+
+    qrBtn.onclick = () => {
+      const shareUrl = getShareUrl();
+      qrUrlText.textContent = shareUrl;
+      qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(shareUrl)}`;
+      qrModal.classList.add("open");
     };
 
-    LAUNCHER_SHORTCUTS.forEach((item) => {
-      const chip = document.createElement("button");
-      chip.type = "button";
-      chip.className = "quick-launch-chip";
-      chip.textContent = item.label;
-      chip.onclick = () => window.open(item.url, "_blank", "noopener,noreferrer");
-      launcherDrawer.appendChild(chip);
+    qrCloseBtn.onclick = () => qrModal.classList.remove("open");
+    qrModal.addEventListener("click", (e) => {
+      if (e.target === qrModal) qrModal.classList.remove("open");
     });
 
-    launcherDrawer.addEventListener("click", (e) => {
-      const btn = e.target.closest("[data-action]");
-      if (!btn) return;
-      const action = btn.dataset.action;
-      if (action === "focus-search") {
-        searchInput.focus();
-      } else if (action === "reset-line") {
-        activeIndex = 0;
-        updateHighlight();
-        if (db) {
-          set(ref(db, "karaoke_session/default_room/activeIndex"), 0).catch(() => {});
-        }
-      } else if (action === "fullscreen") {
-        enterFullScreen();
-      } else if (action === "toggle-mic") {
-        micBtn.click();
-      }
-    });
+    prevLineBtn.onclick = () => setActiveLine(activeIndex - 1);
+    nextLineBtn.onclick = () => setActiveLine(activeIndex + 1);
+    resetLineBtn.onclick = () => setActiveLine(0);
 
     function escapeHtml(str = "") {
       return String(str)
@@ -997,11 +1071,13 @@
     }
 
     function setActiveLine(idx) {
-      if (idx < 0 || idx >= lyricLines.length || idx === activeIndex) return;
-      activeIndex = idx;
+      if (!lyricLines.length) return;
+      const clamped = Math.min(Math.max(idx, 0), lyricLines.length - 1);
+      if (clamped === activeIndex) return;
+      activeIndex = clamped;
       updateHighlight();
-      if (db) {
-        set(ref(db, "karaoke_session/default_room/activeIndex"), idx).catch(() => {});
+      if (roomRef) {
+        set(ref(db, `karaoke_session/${roomId}/activeIndex`), activeIndex).catch(() => {});
       }
     }
 
