@@ -4,30 +4,32 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Session &amp; Flies — Lyric Teleprompter</title>
+  <link rel="icon" type="image/jpeg" href="./icon.jpg" />
+  <link rel="apple-touch-icon" href="./icon.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
   <style>
     :root {
       --bg: #64748b;
-      --stage-bg: #e2e8f0;
-      --stage-surface: rgba(248, 250, 252, 0.78);
+      --stage-bg: #dbe3ec;
       --card: #cbd5e1;
       --card-surface: #f8fafc;
-      --card-hover: #eff6ff;
       --border: #94a3b8;
       --text-muted: #334155;
       --text-dark: #090d16;
       --accent: #0284c7;
       --accent-dark: #0369a1;
-      --active-bg: rgba(186, 230, 253, 0.92);
+      --active-bg: rgba(186, 230, 253, 0.94);
       --active-border: #1d4ed8;
       --done-text: #065f46;
-      --done-bg: rgba(16, 185, 129, 0.16);
+      --done-bg: rgba(16, 185, 129, 0.18);
       --tag-cover: #b45309;
       --tag-cover-bg: #fef3c7;
       --tag-web: #047857;
       --tag-web-bg: #d1fae5;
+      --tag-lyric: #1d4ed8;
+      --tag-lyric-bg: #dbeafe;
     }
 
     *, *::before, *::after {
@@ -46,9 +48,9 @@
       overflow: hidden;
     }
 
-    /* Top Search & Launcher Bar */
+    /* Top Control & Search Bar */
     .top-bar {
-      padding: 10px 14px;
+      padding: 8px 12px;
       background: var(--card);
       border-bottom: 1.5px solid var(--border);
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
@@ -58,29 +60,38 @@
       display: none;
     }
 
-    .search-row {
+    .controls-row {
       display: flex;
-      gap: 8px;
+      gap: 6px;
       align-items: center;
+      justify-content: space-between;
       max-width: 960px;
       margin: 0 auto;
+      overflow-x: auto;
+      scrollbar-width: none;
+    }
+    .controls-row::-webkit-scrollbar {
+      display: none;
     }
 
-    /* Session & Flies Launcher Button (uses icon.jpg) */
+    /* Text-Only Session & Flies Launcher Trigger */
     .launcher-btn {
-      display: flex;
+      display: inline-flex;
       align-items: center;
-      gap: 7px;
-      padding: 6px 10px;
-      border-radius: 10px;
-      border: 1.5px solid #334155;
+      justify-content: center;
+      padding: 8px 10px;
+      border-radius: 9px;
+      border: 1.5px solid #1e293b;
       background: #0f172a;
       color: #f8fafc;
+      font-family: inherit;
       font-weight: 800;
-      font-size: 11px;
+      font-size: 10.5px;
+      letter-spacing: 0.02em;
       cursor: pointer;
       flex-shrink: 0;
-      transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
+      white-space: nowrap;
+      transition: background 0.15s ease, border-color 0.15s ease;
     }
     .launcher-btn:hover {
       background: #1e293b;
@@ -90,35 +101,17 @@
       border-color: #38bdf8;
       box-shadow: 0 0 0 2px rgba(56, 189, 248, 0.35);
     }
-    .launcher-icon-wrap {
-      width: 30px;
-      height: 22px;
-      border-radius: 5px;
-      overflow: hidden;
-      background: #090d16;
-      border: 1px solid #94a3b8;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      flex-shrink: 0;
-    }
-    .launcher-icon-wrap img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
 
-    /* Launcher Quick-App Drawer */
+    /* Launcher Quick-Action Drawer */
     .launcher-drawer {
       display: none;
       max-width: 960px;
-      margin: 8px auto 0;
-      padding: 8px 10px;
+      margin: 7px auto 0;
+      padding: 7px 9px;
       background: #94a3b8;
       border: 1px solid #64748b;
-      border-radius: 10px;
-      gap: 8px;
+      border-radius: 9px;
+      gap: 6px;
       flex-wrap: wrap;
       align-items: center;
     }
@@ -129,14 +122,15 @@
       font-size: 11px;
       font-weight: 800;
       color: #0f172a;
-      margin-right: 4px;
+      margin-right: 2px;
     }
     .quick-launch-chip {
-      padding: 6px 11px;
-      border-radius: 8px;
+      padding: 5px 10px;
+      border-radius: 7px;
       border: 1px solid #475569;
       background: #f8fafc;
       color: #0f172a;
+      font-family: inherit;
       font-size: 11px;
       font-weight: 700;
       cursor: pointer;
@@ -146,40 +140,19 @@
       border-color: var(--accent);
     }
 
-    input {
-      flex: 1;
-      min-width: 0;
-      padding: 10px 14px;
-      border-radius: 10px;
-      border: 1.5px solid var(--border);
-      background: var(--card-surface);
-      color: var(--text-dark);
-      font-family: inherit;
-      font-size: 14px;
-      font-weight: 600;
-      outline: none;
-      transition: border-color 0.15s, background 0.15s;
-    }
-    input:focus {
-      border-color: var(--accent);
-      background: #ffffff;
-    }
-    input::placeholder {
-      color: #64748b;
-    }
-
     select, button.ctrl-btn {
-      padding: 10px 13px;
-      border-radius: 10px;
+      padding: 8px 9px;
+      border-radius: 9px;
       border: 1.5px solid var(--border);
       background: var(--card-surface);
       color: var(--text-dark);
       font-family: inherit;
       font-weight: 700;
-      font-size: 12px;
+      font-size: 11px;
       cursor: pointer;
       transition: all 0.15s ease;
       flex-shrink: 0;
+      white-space: nowrap;
     }
     select:hover, button.ctrl-btn:hover {
       background: #ffffff;
@@ -212,28 +185,70 @@
       background: #bae6fd;
     }
 
-    /* Horizontal Index Scroll Bar */
+    /* Full-Width Search Row Below Controls */
+    .search-row {
+      display: flex;
+      gap: 8px;
+      align-items: center;
+      max-width: 960px;
+      margin: 7px auto 0;
+    }
+
+    input {
+      flex: 1;
+      min-width: 0;
+      padding: 8px 12px;
+      border-radius: 9px;
+      border: 1.5px solid var(--border);
+      background: var(--card-surface);
+      color: var(--text-dark);
+      font-family: inherit;
+      font-size: 13px;
+      font-weight: 600;
+      outline: none;
+      transition: border-color 0.15s, background 0.15s;
+    }
+    input:focus {
+      border-color: var(--accent);
+      background: #ffffff;
+    }
+    input::placeholder {
+      color: #64748b;
+    }
+
+    /* Scrollable Detailed Search Results Strip */
     .results-scroll {
       display: flex;
       gap: 8px;
       overflow-x: auto;
-      padding-top: 10px;
+      overflow-y: hidden;
+      max-width: 960px;
+      margin: 8px auto 0;
+      padding-bottom: 4px;
       scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
       align-items: stretch;
+    }
+    .results-scroll:empty {
+      display: none;
     }
 
     .index-card {
       flex: 0 0 auto;
       background: var(--card-surface);
-      padding: 8px 12px;
+      padding: 8px 11px;
       border-radius: 10px;
       cursor: pointer;
       border: 1.5px solid var(--border);
-      width: 215px;
+      width: 248px;
+      max-height: 112px;
+      overflow-y: auto;
+      scrollbar-width: thin;
+      -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
-      justify-content: space-between;
-      transition: all 0.15s ease;
+      gap: 3px;
+      transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
     .index-card:hover {
       border-color: var(--accent);
@@ -242,14 +257,13 @@
     .index-card.selected {
       border-color: var(--active-border);
       background: #eff6ff;
-      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.16);
+      box-shadow: 0 2px 6px rgba(37, 99, 235, 0.18);
     }
 
     .card-meta {
       display: flex;
-      justify-content: space-between;
+      flex-wrap: wrap;
       align-items: center;
-      margin-bottom: 4px;
       gap: 4px;
     }
 
@@ -271,25 +285,33 @@
       background: var(--tag-web-bg);
       color: var(--tag-web);
     }
+    .badge.lyric-ready {
+      background: var(--tag-lyric-bg);
+      color: var(--tag-lyric);
+    }
 
     .result-title {
       font-weight: 800;
-      font-size: 13px;
+      font-size: 12.5px;
       color: var(--text-dark);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.25;
+      word-break: break-word;
     }
     .result-artist {
       font-size: 11px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-muted);
-      white-space: nowrap;
-      overflow: hidden;
-      text-overflow: ellipsis;
+      line-height: 1.25;
+      word-break: break-word;
+    }
+    .result-detail {
+      font-size: 10px;
+      font-weight: 600;
+      color: #475569;
+      line-height: 1.3;
+      word-break: break-word;
     }
 
-    /* Special Action Card in Scroll Strip */
     .action-card {
       flex: 0 0 auto;
       padding: 8px 14px;
@@ -301,6 +323,7 @@
       align-items: center;
       text-align: center;
       min-width: 118px;
+      max-height: 112px;
     }
     .google-card {
       background: var(--card-surface);
@@ -321,14 +344,14 @@
       font-weight: 600;
     }
 
-    /* Grey Template Stage with Subtle icon.jpg Watermark Background */
+    /* Full-Stage Zoomed Watermark Background over Grey Page */
     #portrait-stage {
       position: relative;
       flex: 1;
       width: 100%;
       max-width: 720px;
-      margin: 10px auto;
-      padding: 14px 20px;
+      margin: 8px auto;
+      padding: 14px 18px;
       background-color: var(--stage-bg);
       border: 1.5px solid #475569;
       border-radius: 14px;
@@ -343,11 +366,11 @@
       position: absolute;
       inset: 0;
       background-image: url("./icon.jpg");
-      background-position: center;
+      background-position: center 42%;
       background-repeat: no-repeat;
-      background-size: min(76%, 440px);
-      opacity: 0.11;
-      filter: grayscale(100%) contrast(1.05);
+      background-size: cover;
+      opacity: 0.20;
+      filter: grayscale(75%) contrast(1.06);
       pointer-events: none;
       z-index: 0;
     }
@@ -371,7 +394,6 @@
       padding-left: 12px;
     }
 
-    /* Clean Text-Only Song Header (no header icon) */
     .song-header {
       text-align: center;
       padding-bottom: 8px;
@@ -407,21 +429,20 @@
       -webkit-overflow-scrolling: touch;
     }
 
-    /* High-contrast lyric colors over light-grey stage + subtle watermark */
     .lyric-line {
-      color: #0f172a;
-      background: rgba(248, 250, 252, 0.58);
+      color: #090d16;
+      background: rgba(248, 250, 252, 0.64);
       font-weight: 700;
       line-height: 1.26;
       letter-spacing: -0.01em;
       padding: 3px 8px;
       border-radius: 8px;
       cursor: pointer;
-      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
       transition: all 0.15s ease;
     }
     .lyric-line:hover {
-      background: rgba(255, 255, 255, 0.85);
+      background: rgba(255, 255, 255, 0.88);
     }
     .lyric-line.done {
       color: var(--done-text);
@@ -472,20 +493,10 @@
   <button id="exit-fs-btn" type="button">✕ Exit Full Screen</button>
 
   <div class="top-bar">
-    <div class="search-row">
+    <div class="controls-row">
       <button id="launcher-btn" class="launcher-btn" type="button" title="Session &amp; Flies Launcher">
-        <span class="launcher-icon-wrap">
-          <img
-            src="./icon.jpg"
-            alt="Session &amp; Flies"
-            onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
-          />
-          <span style="display:none; width:100%; height:100%; align-items:center; justify-content:center; font-size:9px; font-weight:800; color:#fff;">S&amp;F</span>
-        </span>
-        <span>SESSION &amp; FLIES</span>
+        SESSION &amp; FLIES
       </button>
-
-      <input id="search-input" type="text" placeholder="Search song, artist, cover, or lyric snippet..." />
       <select id="lang-select" title="Voice Language">
         <option value="en-US">EN</option>
         <option value="fil-PH">PH/TL</option>
@@ -493,6 +504,10 @@
       <button id="search-btn" class="ctrl-btn primary" type="button">Search</button>
       <button id="mic-btn" class="ctrl-btn" type="button">Mic Off</button>
       <button id="fs-btn" class="ctrl-btn" type="button">⛶ Full Screen</button>
+    </div>
+
+    <div class="search-row">
+      <input id="search-input" type="text" placeholder="Search song, artist, cover, or lyric snippet..." />
     </div>
 
     <div id="launcher-drawer" class="launcher-drawer">
@@ -503,7 +518,7 @@
       <button class="quick-launch-chip" type="button" data-action="toggle-mic">🎤 Toggle Voice</button>
     </div>
 
-    <div id="results-scroll" class="results-scroll"></div>
+    <div id="results-scroll" class="results-scroll" aria-label="Search results"></div>
   </div>
 
   <main id="portrait-stage">
@@ -528,7 +543,6 @@
       projectId: "YOUR_PROJECT"
     };
 
-    // Optional external links / custom app schemes inside the Session & Flies launcher
     const LAUNCHER_SHORTCUTS = [];
 
     let db = null;
@@ -643,7 +657,7 @@
     async function universalSearch(query) {
       const trimmed = query.trim();
       if (!trimmed) return;
-      resultsScroll.innerHTML = `<div class="index-card"><div class="result-title">Searching web &amp; catalogs...</div></div>`;
+      resultsScroll.innerHTML = `<div class="index-card"><div class="result-title">Searching web &amp; catalogs...</div><div class="result-detail">Query: "${escapeHtml(trimmed)}"</div></div>`;
 
       const [itunesRes, lrcRes] = await Promise.allSettled([
         fetch(`https://itunes.apple.com/search?term=${encodeURIComponent(trimmed)}&entity=song&limit=20`).then(r => r.json()),
@@ -657,14 +671,18 @@
         lrcRes.value.forEach(t => {
           if (!t.plainLyrics || !t.trackName) return;
           const artistName = t.artistName || "Unknown Artist";
-          const key = `${t.trackName.toLowerCase()}|${artistName.toLowerCase()}`;
+          const albumName = t.albumName || "";
+          const key = `${t.trackName.toLowerCase()}|${artistName.toLowerCase()}|${albumName.toLowerCase()}`;
           if (!seen.has(key)) {
             seen.add(key);
+            const lineCount = t.plainLyrics.split(/\r?\n/).map(l => l.trim()).filter(Boolean).length;
             combined.push({
               title: t.trackName,
               artist: artistName,
+              album: albumName || "Catalog Entry",
               source: "LRCLIB",
-              versionType: detectVersionType(t.trackName, t.albumName || ""),
+              lyricStatus: `${lineCount} lines cached`,
+              versionType: detectVersionType(t.trackName, albumName),
               preloadedLyrics: t.plainLyrics
             });
           }
@@ -675,14 +693,17 @@
         itunesRes.value.results.forEach(item => {
           if (!item.trackName) return;
           const artistName = item.artistName || "Unknown Artist";
-          const key = `${item.trackName.toLowerCase()}|${artistName.toLowerCase()}`;
+          const albumName = item.collectionName || "";
+          const key = `${item.trackName.toLowerCase()}|${artistName.toLowerCase()}|${albumName.toLowerCase()}`;
           if (!seen.has(key)) {
             seen.add(key);
             combined.push({
               title: item.trackName,
               artist: artistName,
-              source: "Web/Catalog",
-              versionType: detectVersionType(item.trackName, item.collectionName || ""),
+              album: albumName || "iTunes Catalog",
+              source: "iTunes / Lyric Lookup",
+              lyricStatus: "Fetched on select",
+              versionType: detectVersionType(item.trackName, albumName),
               preloadedLyrics: null
             });
           }
@@ -717,7 +738,10 @@
       if (!items.length) {
         const empty = document.createElement("div");
         empty.className = "index-card";
-        empty.innerHTML = `<div class="result-title">No catalog match</div><div class="result-artist">Tap "G Web Search" to check sites</div>`;
+        empty.innerHTML = `
+          <div class="result-title">No catalog match</div>
+          <div class="result-detail">Query: "${escapeHtml(rawQuery)}" • Tap "G Web Search" to check external lyric sites.</div>
+        `;
         resultsScroll.appendChild(empty);
         return;
       }
@@ -731,9 +755,11 @@
           <div class="card-meta">
             <span class="badge ${isCover ? "cover" : ""}">#${idx + 1} ${escapeHtml(item.versionType)}</span>
             <span class="badge source">${escapeHtml(item.source)}</span>
+            <span class="badge lyric-ready">${escapeHtml(item.lyricStatus)}</span>
           </div>
-          <div class="result-title" title="${escapeHtml(item.title)}">${escapeHtml(item.title)}</div>
-          <div class="result-artist" title="${escapeHtml(item.artist)}">By ${escapeHtml(item.artist)}</div>
+          <div class="result-title">${escapeHtml(item.title)}</div>
+          <div class="result-artist">Artist: ${escapeHtml(item.artist)}</div>
+          <div class="result-detail">Album/Source: ${escapeHtml(item.album)} • ${escapeHtml(item.source)}</div>
         `;
         card.onclick = () => loadTrackLyrics(item, card);
         resultsScroll.appendChild(card);
@@ -754,7 +780,7 @@
       if (cardEl) cardEl.classList.add("selected");
 
       headerTitle.textContent = item.title;
-      headerArtist.textContent = `Fetching lyrics for ${item.artist}...`;
+      headerArtist.textContent = `Fetching lyrics for ${item.artist} (${item.source})...`;
 
       let rawLyrics = item.preloadedLyrics;
       let foundSource = item.source;
@@ -814,7 +840,7 @@
         .filter(l => l && !l.startsWith("Paroles de la chanson"));
 
       currentTitle = item.title;
-      currentArtist = `${item.artist} • Source: ${foundSource}`;
+      currentArtist = `${item.artist} • ${item.album} • Source: ${foundSource}`;
       lyricLines = lines;
       activeIndex = 0;
 
