@@ -10,20 +10,20 @@
   <style>
     :root {
       --bg: #64748b;
-      --bg-soft: #94a3b8;
-      --stage-bg: #ffffff;
-      --card: #e2e8f0;
+      --stage-bg: #e2e8f0;
+      --stage-surface: rgba(248, 250, 252, 0.78);
+      --card: #cbd5e1;
       --card-surface: #f8fafc;
       --card-hover: #eff6ff;
       --border: #94a3b8;
-      --text-muted: #475569;
-      --text-dark: #0f172a;
+      --text-muted: #334155;
+      --text-dark: #090d16;
       --accent: #0284c7;
       --accent-dark: #0369a1;
-      --active-bg: #dbeafe;
-      --active-border: #2563eb;
-      --done-text: #047857;
-      --done-bg: rgba(16, 185, 129, 0.12);
+      --active-bg: rgba(186, 230, 253, 0.92);
+      --active-border: #1d4ed8;
+      --done-text: #065f46;
+      --done-bg: rgba(16, 185, 129, 0.16);
       --tag-cover: #b45309;
       --tag-cover-bg: #fef3c7;
       --tag-web: #047857;
@@ -51,7 +51,7 @@
       padding: 10px 14px;
       background: var(--card);
       border-bottom: 1.5px solid var(--border);
-      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.14);
+      box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
       z-index: 20;
     }
     body.is-fullscreen .top-bar {
@@ -66,7 +66,7 @@
       margin: 0 auto;
     }
 
-    /* Session & Flies Icon Launcher Button */
+    /* Session & Flies Launcher Button (uses icon.jpg) */
     .launcher-btn {
       display: flex;
       align-items: center;
@@ -74,7 +74,7 @@
       padding: 6px 10px;
       border-radius: 10px;
       border: 1.5px solid #334155;
-      background: #1e293b;
+      background: #0f172a;
       color: #f8fafc;
       font-weight: 800;
       font-size: 11px;
@@ -83,8 +83,8 @@
       transition: transform 0.12s ease, background 0.15s ease, border-color 0.15s ease;
     }
     .launcher-btn:hover {
-      background: #0f172a;
-      border-color: var(--accent);
+      background: #1e293b;
+      border-color: #38bdf8;
     }
     .launcher-btn.open {
       border-color: #38bdf8;
@@ -96,7 +96,7 @@
       border-radius: 5px;
       overflow: hidden;
       background: #090d16;
-      border: 1px solid #cbd5e1;
+      border: 1px solid #94a3b8;
       display: flex;
       align-items: center;
       justify-content: center;
@@ -115,8 +115,8 @@
       max-width: 960px;
       margin: 8px auto 0;
       padding: 8px 10px;
-      background: #cbd5e1;
-      border: 1px solid #94a3b8;
+      background: #94a3b8;
+      border: 1px solid #64748b;
       border-radius: 10px;
       gap: 8px;
       flex-wrap: wrap;
@@ -128,13 +128,13 @@
     .launcher-label {
       font-size: 11px;
       font-weight: 800;
-      color: #1e293b;
+      color: #0f172a;
       margin-right: 4px;
     }
     .quick-launch-chip {
       padding: 6px 11px;
       border-radius: 8px;
-      border: 1px solid #64748b;
+      border: 1px solid #475569;
       background: #f8fafc;
       color: #0f172a;
       font-size: 11px;
@@ -156,7 +156,7 @@
       color: var(--text-dark);
       font-family: inherit;
       font-size: 14px;
-      font-weight: 500;
+      font-weight: 600;
       outline: none;
       transition: border-color 0.15s, background 0.15s;
     }
@@ -321,21 +321,41 @@
       font-weight: 600;
     }
 
-    /* Portrait Template Stage over Grey Page Background */
+    /* Grey Template Stage with Subtle icon.jpg Watermark Background */
     #portrait-stage {
+      position: relative;
       flex: 1;
       width: 100%;
       max-width: 720px;
       margin: 10px auto;
       padding: 14px 20px;
-      background: var(--stage-bg);
+      background-color: var(--stage-bg);
       border: 1.5px solid #475569;
       border-radius: 14px;
-      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.22);
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.24);
       display: flex;
       flex-direction: column;
       overflow: hidden;
+      isolation: isolate;
     }
+    #portrait-stage::before {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: url("./icon.jpg");
+      background-position: center;
+      background-repeat: no-repeat;
+      background-size: min(76%, 440px);
+      opacity: 0.11;
+      filter: grayscale(100%) contrast(1.05);
+      pointer-events: none;
+      z-index: 0;
+    }
+    #portrait-stage > * {
+      position: relative;
+      z-index: 1;
+    }
+
     body.is-fullscreen {
       background: #475569;
     }
@@ -351,17 +371,18 @@
       padding-left: 12px;
     }
 
+    /* Clean Text-Only Song Header (no header icon) */
     .song-header {
       text-align: center;
       padding-bottom: 8px;
       margin-bottom: 8px;
-      border-bottom: 2px solid #e2e8f0;
+      border-bottom: 2px solid rgba(71, 85, 105, 0.28);
       flex-shrink: 0;
     }
     .song-header h2 {
       font-size: 18px;
       font-weight: 800;
-      color: var(--accent-dark);
+      color: var(--text-dark);
       letter-spacing: -0.01em;
       white-space: nowrap;
       overflow: hidden;
@@ -369,7 +390,7 @@
     }
     .song-header p {
       font-size: 12px;
-      font-weight: 600;
+      font-weight: 700;
       color: var(--text-muted);
       margin-top: 2px;
     }
@@ -386,34 +407,39 @@
       -webkit-overflow-scrolling: touch;
     }
 
+    /* High-contrast lyric colors over light-grey stage + subtle watermark */
     .lyric-line {
-      color: #1e293b;
-      font-weight: 600;
+      color: #0f172a;
+      background: rgba(248, 250, 252, 0.58);
+      font-weight: 700;
       line-height: 1.26;
       letter-spacing: -0.01em;
       padding: 3px 8px;
       border-radius: 8px;
       cursor: pointer;
+      text-shadow: 0 1px 0 rgba(255, 255, 255, 0.75);
       transition: all 0.15s ease;
     }
     .lyric-line:hover {
-      background: #f1f5f9;
+      background: rgba(255, 255, 255, 0.85);
     }
     .lyric-line.done {
       color: var(--done-text);
       background: var(--done-bg);
       font-weight: 600;
+      text-shadow: none;
     }
     .lyric-line.active {
-      color: #0f172a;
+      color: #090d16;
       font-weight: 800;
       background: var(--active-bg);
-      border: 1.5px solid #93c5fd;
+      border: 1.5px solid var(--active-border);
       transform: scale(1.02);
-      box-shadow: 0 2px 8px rgba(37, 99, 235, 0.16);
+      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.22);
+      text-shadow: none;
     }
     .lyric-line[data-repeat-group]:not(.active) {
-      border-left: 3.5px solid var(--repeat-color, transparent);
+      border-left: 4px solid var(--repeat-color, transparent);
     }
 
     /* Floating Fullscreen Exit Button */
@@ -450,7 +476,7 @@
       <button id="launcher-btn" class="launcher-btn" type="button" title="Session &amp; Flies Launcher">
         <span class="launcher-icon-wrap">
           <img
-            src="./session-flies-logo.png"
+            src="./icon.jpg"
             alt="Session &amp; Flies"
             onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';"
           />
@@ -502,10 +528,8 @@
       projectId: "YOUR_PROJECT"
     };
 
-    // Optional external links / custom app schemes you want inside the Session & Flies launcher
-    const LAUNCHER_SHORTCUTS = [
-      // Example: { label: "YouTube", url: "https://www.youtube.com" }
-    ];
+    // Optional external links / custom app schemes inside the Session & Flies launcher
+    const LAUNCHER_SHORTCUTS = [];
 
     let db = null;
     let roomRef = null;
@@ -550,7 +574,6 @@
 
     fsBtn.onclick = enterFullScreen;
 
-    // Launcher Drawer Toggle & Actions
     launcherBtn.onclick = () => {
       const isOpen = launcherDrawer.classList.toggle("open");
       launcherBtn.classList.toggle("open", isOpen);
