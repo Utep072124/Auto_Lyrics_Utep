@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Session Flies — Lyric Teleprompter</title>
+  <title>Session &amp; Flies — Lyric Teleprompter</title>
   <link rel="icon" type="image/jpeg" href="./icon.jpg" />
   <link rel="apple-touch-icon" href="./icon.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -58,6 +58,31 @@
     }
     body.is-fullscreen .top-bar {
       display: none;
+    }
+
+    /* View-Only Guest Mode Hides Search, Mic & Remote Controls */
+    body.role-viewer .search-row,
+    body.role-viewer .results-scroll,
+    body.role-viewer .remote-deck,
+    body.role-viewer #mic-btn,
+    body.role-viewer #search-btn,
+    body.role-viewer #lang-select {
+      display: none !important;
+    }
+
+    /* Remote-Only Guest Mode Focuses Header Remote & Hides Search/Mic/Share/Stage */
+    body.role-remote .search-row,
+    body.role-remote .results-scroll,
+    body.role-remote #mic-btn,
+    body.role-remote #search-btn,
+    body.role-remote #lang-select,
+    body.role-remote #fs-btn,
+    body.role-remote #copy-viewer-btn,
+    body.role-remote #qr-viewer-btn,
+    body.role-remote #copy-remote-btn,
+    body.role-remote #qr-remote-btn,
+    body.role-remote #portrait-stage {
+      display: none !important;
     }
 
     .controls-row {
@@ -176,9 +201,84 @@
       padding-bottom: 2px;
       scrollbar-width: none;
       align-items: center;
+      flex-wrap: wrap;
     }
     .remote-deck::-webkit-scrollbar {
       display: none;
+    }
+
+    /* Simplified Google-TV-Style Remote Pad in Header for Guest Remote */
+    body.role-remote .top-bar {
+      padding: 10px 12px;
+    }
+    body.role-remote .remote-deck {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 8px;
+      margin-top: 8px;
+    }
+
+    .tv-dpad {
+      display: none;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 6px;
+      background: #0f172a;
+      padding: 8px;
+      border-radius: 14px;
+      border: 1.5px solid #334155;
+      box-shadow: 0 4px 12px rgba(15, 23, 42, 0.25);
+    }
+    body.role-remote .tv-dpad {
+      display: grid;
+    }
+
+    .tv-key {
+      padding: 10px 6px;
+      border-radius: 10px;
+      border: 1.5px solid #334155;
+      background: #1e293b;
+      color: #f8fafc;
+      font-family: inherit;
+      font-size: 11.5px;
+      font-weight: 800;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      transition: background 0.12s ease, transform 0.08s ease;
+    }
+    .tv-key:hover:not(:disabled) {
+      background: #334155;
+      border-color: #38bdf8;
+    }
+    .tv-key:active:not(:disabled) {
+      transform: scale(0.96);
+    }
+    .tv-key:disabled {
+      opacity: 0.42;
+      cursor: not-allowed;
+    }
+    .tv-key.tv-ok {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #ffffff;
+    }
+    .tv-key.tv-ok:hover:not(:disabled) {
+      background: #0369a1;
+    }
+    .tv-key.tv-ghost {
+      background: transparent;
+      border-color: transparent;
+      cursor: default;
+      pointer-events: none;
+    }
+
+    .remote-utility-row {
+      display: flex;
+      gap: 6px;
+      align-items: center;
+      flex-wrap: wrap;
     }
 
     .remote-card {
@@ -195,17 +295,45 @@
       white-space: nowrap;
       transition: all 0.15s ease;
     }
-    .remote-card:hover {
+    .remote-card:hover:not(:disabled) {
       background: #ffffff;
       border-color: var(--accent);
     }
-    .remote-card:active {
+    .remote-card:active:not(:disabled) {
       transform: scale(0.97);
+    }
+    .remote-card:disabled {
+      opacity: 0.48;
+      cursor: not-allowed;
     }
     .remote-card.sync-accent {
       background: #e0f2fe;
       border-color: #0284c7;
       color: #0369a1;
+    }
+    .remote-card.remote-accent {
+      background: #fef3c7;
+      border-color: #d97706;
+      color: #92400e;
+    }
+    .lock-pill {
+      font-size: 10px;
+      font-weight: 800;
+      padding: 4px 8px;
+      border-radius: 999px;
+      background: #e2e8f0;
+      color: #0f172a;
+      border: 1px solid #94a3b8;
+    }
+    .lock-pill.locked-other {
+      background: #fee2e2;
+      color: #991b1b;
+      border-color: #f87171;
+    }
+    .lock-pill.owned {
+      background: #dcfce7;
+      color: #065f46;
+      border-color: #34d399;
     }
 
     /* Scrollable Detailed Search Results Strip */
@@ -433,6 +561,9 @@
       text-shadow: 0 1px 0 rgba(255, 255, 255, 0.8);
       transition: all 0.15s ease;
     }
+    body.role-viewer .lyric-line {
+      cursor: default;
+    }
     .lyric-line:hover {
       background: rgba(255, 255, 255, 0.88);
     }
@@ -455,7 +586,7 @@
       border-left: 4px solid var(--repeat-color, transparent);
     }
 
-    /* Guest QR Share Modal */
+    /* Share QR Modal */
     .qr-modal {
       display: none;
       position: fixed;
@@ -474,7 +605,7 @@
       border: 1.5px solid #475569;
       border-radius: 14px;
       padding: 18px;
-      max-width: 320px;
+      max-width: 330px;
       width: 100%;
       text-align: center;
       box-shadow: 0 12px 32px rgba(15, 23, 42, 0.35);
@@ -538,9 +669,9 @@
 
   <div id="qr-modal" class="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-title">
     <div class="qr-box">
-      <h3 id="qr-title">Guest Sync QR Code</h3>
+      <h3 id="qr-title">Guest QR Code</h3>
       <p id="qr-url-text"></p>
-      <img id="qr-img" alt="Guest Sync QR Code" />
+      <img id="qr-img" alt="QR Code" />
       <div class="qr-actions">
         <button id="qr-copy-btn" class="ctrl-btn primary" type="button">Copy Link</button>
         <button id="qr-close-btn" class="ctrl-btn" type="button">Close</button>
@@ -550,7 +681,7 @@
 
   <div class="top-bar">
     <div class="controls-row">
-      <span class="brand-tag">SESSION FLIES</span>
+      <span id="brand-badge" class="brand-tag">SESSION &amp; FLIES</span>
       <select id="lang-select" title="Voice Language">
         <option value="en-US">EN</option>
         <option value="fil-PH">PH/TL</option>
@@ -564,12 +695,34 @@
       <input id="search-input" type="text" placeholder="Search song, artist, cover, or lyric snippet..." />
     </div>
 
-    <div class="remote-deck" aria-label="Remote line controller and guest sync">
-      <button id="prev-line-btn" class="remote-card" type="button">▲ Prev Line</button>
-      <button id="next-line-btn" class="remote-card" type="button">▼ Next Line</button>
-      <button id="reset-line-btn" class="remote-card" type="button">⏮ Line 1</button>
-      <button id="copy-link-btn" class="remote-card sync-accent" type="button">🔗 Copy Guest Link</button>
-      <button id="qr-btn" class="remote-card sync-accent" type="button">📱 QR Code</button>
+    <div id="remote-deck" class="remote-deck" aria-label="Remote line controller and guest share">
+      <div class="tv-dpad" role="group" aria-label="Google TV style lyric remote">
+        <span class="tv-key tv-ghost" aria-hidden="true"></span>
+        <button id="tv-up-btn" class="tv-key" type="button" title="Previous Line">▲ Prev</button>
+        <span class="tv-key tv-ghost" aria-hidden="true"></span>
+
+        <button id="tv-left-btn" class="tv-key" type="button" title="Jump Back 3 Lines">◀ -3</button>
+        <button id="tv-ok-btn" class="tv-key tv-ok" type="button" title="Next Line (OK)">OK ▼</button>
+        <button id="tv-right-btn" class="tv-key" type="button" title="Jump Forward 3 Lines">+3 ▶</button>
+
+        <button id="tv-home-btn" class="tv-key" type="button" title="Line 1">⏮ #1</button>
+        <button id="tv-down-btn" class="tv-key" type="button" title="Next Line">▼ Next</button>
+        <button id="tv-release-btn" class="tv-key" type="button" title="Release Control Lock">Release</button>
+      </div>
+
+      <div class="remote-utility-row">
+        <button id="prev-line-btn" class="remote-card" type="button">▲ Prev Line</button>
+        <button id="next-line-btn" class="remote-card" type="button">▼ Next Line</button>
+        <button id="reset-line-btn" class="remote-card" type="button">⏮ Line 1</button>
+
+        <button id="copy-viewer-btn" class="remote-card sync-accent" type="button">🔗 Copy Guest View</button>
+        <button id="qr-viewer-btn" class="remote-card sync-accent" type="button">📱 Guest View QR</button>
+
+        <button id="copy-remote-btn" class="remote-card remote-accent" type="button">🎮 Copy Guest Remote</button>
+        <button id="qr-remote-btn" class="remote-card remote-accent" type="button">📲 Guest Remote QR</button>
+
+        <span id="lock-status-pill" class="lock-pill">Control: Main Active</span>
+      </div>
     </div>
 
     <div id="results-scroll" class="results-scroll" aria-label="Search results"></div>
@@ -577,7 +730,7 @@
 
   <main id="portrait-stage">
     <div class="song-header">
-      <h2 id="header-title">Session Flies Lyric Stage</h2>
+      <h2 id="header-title">Session &amp; Flies Lyric Stage</h2>
       <p id="header-artist">Searches global catalogs + lyric sites &amp; auto-fits to portrait view</p>
     </div>
     <div id="lyrics-box">
@@ -587,7 +740,7 @@
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-app.js";
-    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
+    import { getDatabase, ref, set, onValue, runTransaction } from "https://www.gstatic.com/firebasejs/11.0.1/firebase-database.js";
 
     // REPLACE WITH YOUR FIREBASE REALTIME DATABASE CREDENTIALS
     const firebaseConfig = {
@@ -599,9 +752,19 @@
 
     const urlParams = new URLSearchParams(window.location.search);
     const roomId = (urlParams.get("room") || "default_room").replace(/[^a-zA-Z0-9_-]/g, "") || "default_room";
+    const rawRole = (urlParams.get("role") || "main").toLowerCase();
+    const role = rawRole === "viewer" ? "viewer" : rawRole === "remote" ? "remote" : "main";
+    const clientId = `${role}-${Math.random().toString(36).slice(2, 9)}`;
+
+    document.body.classList.add(`role-${role}`);
+
+    const brandBadge = document.getElementById("brand-badge");
+    if (role === "viewer") brandBadge.textContent = "SESSION & FLIES • GUEST VIEW";
+    if (role === "remote") brandBadge.textContent = "SESSION & FLIES • TV REMOTE";
 
     let db = null;
     let roomRef = null;
+    let lockRef = null;
     const hasFirebaseConfig = !firebaseConfig.apiKey.startsWith("YOUR_");
 
     if (hasFirebaseConfig) {
@@ -609,6 +772,7 @@
         const app = initializeApp(firebaseConfig);
         db = getDatabase(app);
         roomRef = ref(db, `karaoke_session/${roomId}`);
+        lockRef = ref(db, `karaoke_session/${roomId}/controllerLock`);
       } catch (err) {
         console.warn("Firebase init skipped:", err);
       }
@@ -623,10 +787,18 @@
       "#4f46e5"
     ];
 
+    const LOCK_LEASE_MS = 4500;
     let lyricLines = [];
     let currentTitle = "";
     let currentArtist = "";
     let activeIndex = 0;
+
+    let currentLock = {
+      holderId: role === "main" ? clientId : "main",
+      holderRole: "main",
+      expiresAt: Date.now() + LOCK_LEASE_MS
+    };
+    let activeModalUrl = "";
 
     const searchInput = document.getElementById("search-input");
     const searchBtn = document.getElementById("search-btn");
@@ -639,12 +811,25 @@
     const exitFsBtn = document.getElementById("exit-fs-btn");
     const fsBtn = document.getElementById("fs-btn");
 
+    const tvUpBtn = document.getElementById("tv-up-btn");
+    const tvDownBtn = document.getElementById("tv-down-btn");
+    const tvLeftBtn = document.getElementById("tv-left-btn");
+    const tvRightBtn = document.getElementById("tv-right-btn");
+    const tvOkBtn = document.getElementById("tv-ok-btn");
+    const tvHomeBtn = document.getElementById("tv-home-btn");
+    const tvReleaseBtn = document.getElementById("tv-release-btn");
+
     const prevLineBtn = document.getElementById("prev-line-btn");
     const nextLineBtn = document.getElementById("next-line-btn");
     const resetLineBtn = document.getElementById("reset-line-btn");
-    const copyLinkBtn = document.getElementById("copy-link-btn");
-    const qrBtn = document.getElementById("qr-btn");
+    const copyViewerBtn = document.getElementById("copy-viewer-btn");
+    const qrViewerBtn = document.getElementById("qr-viewer-btn");
+    const copyRemoteBtn = document.getElementById("copy-remote-btn");
+    const qrRemoteBtn = document.getElementById("qr-remote-btn");
+    const lockStatusPill = document.getElementById("lock-status-pill");
+
     const qrModal = document.getElementById("qr-modal");
+    const qrTitle = document.getElementById("qr-title");
     const qrImg = document.getElementById("qr-img");
     const qrUrlText = document.getElementById("qr-url-text");
     const qrCopyBtn = document.getElementById("qr-copy-btn");
@@ -652,18 +837,17 @@
 
     fsBtn.onclick = enterFullScreen;
 
-    function getShareUrl() {
+    function getRoleShareUrl(targetRole) {
       const base = `${window.location.origin}${window.location.pathname}`;
-      return `${base}?room=${encodeURIComponent(roomId)}`;
+      return `${base}?room=${encodeURIComponent(roomId)}&role=${encodeURIComponent(targetRole)}`;
     }
 
-    async function copyShareLink(triggerBtn) {
-      const shareUrl = getShareUrl();
+    async function copyText(text, triggerBtn) {
       try {
-        await navigator.clipboard.writeText(shareUrl);
+        await navigator.clipboard.writeText(text);
       } catch (_) {
         const temp = document.createElement("input");
-        temp.value = shareUrl;
+        temp.value = text;
         document.body.appendChild(temp);
         temp.select();
         document.execCommand("copy");
@@ -676,24 +860,166 @@
       }
     }
 
-    copyLinkBtn.onclick = () => copyShareLink(copyLinkBtn);
-    qrCopyBtn.onclick = () => copyShareLink(qrCopyBtn);
+    copyViewerBtn.onclick = () => copyText(getRoleShareUrl("viewer"), copyViewerBtn);
+    copyRemoteBtn.onclick = () => copyText(getRoleShareUrl("remote"), copyRemoteBtn);
+    qrCopyBtn.onclick = () => copyText(activeModalUrl, qrCopyBtn);
 
-    qrBtn.onclick = () => {
-      const shareUrl = getShareUrl();
+    function openQrModal(title, shareUrl) {
+      activeModalUrl = shareUrl;
+      qrTitle.textContent = title;
       qrUrlText.textContent = shareUrl;
       qrImg.src = `https://api.qrserver.com/v1/create-qr-code/?size=220x220&data=${encodeURIComponent(shareUrl)}`;
       qrModal.classList.add("open");
-    };
+    }
+
+    qrViewerBtn.onclick = () => openQrModal("Guest View QR (View-Only Sync)", getRoleShareUrl("viewer"));
+    qrRemoteBtn.onclick = () => openQrModal("Guest Remote QR (TV Remote)", getRoleShareUrl("remote"));
 
     qrCloseBtn.onclick = () => qrModal.classList.remove("open");
     qrModal.addEventListener("click", (e) => {
       if (e.target === qrModal) qrModal.classList.remove("open");
     });
 
-    prevLineBtn.onclick = () => setActiveLine(activeIndex - 1);
-    nextLineBtn.onclick = () => setActiveLine(activeIndex + 1);
-    resetLineBtn.onclick = () => setActiveLine(0);
+    // SINGLE-CONTROLLER EXCLUSIVE ACCESS LOGIC
+    function isLockExpired(lockObj) {
+      if (!lockObj || !lockObj.holderId) return true;
+      return Date.now() > (lockObj.expiresAt || 0);
+    }
+
+    function canThisClientControl() {
+      if (role === "viewer") return false;
+      if (isLockExpired(currentLock)) return true;
+      return currentLock.holderId === clientId;
+    }
+
+    function refreshLockUi() {
+      const expired = isLockExpired(currentLock);
+      const iOwnLock = !expired && currentLock.holderId === clientId;
+      const blockedByOther = !expired && currentLock.holderId !== clientId;
+
+      const canControl = role !== "viewer" && !blockedByOther;
+      [prevLineBtn, nextLineBtn, resetLineBtn, tvUpBtn, tvDownBtn, tvLeftBtn, tvRightBtn, tvOkBtn, tvHomeBtn].forEach((btn) => {
+        if (btn) btn.disabled = !canControl;
+      });
+      if (tvReleaseBtn) tvReleaseBtn.disabled = !iOwnLock;
+
+      lockStatusPill.classList.remove("locked-other", "owned");
+
+      if (role === "viewer") {
+        lockStatusPill.textContent = "View-Only Guest";
+        return;
+      }
+
+      if (blockedByOther) {
+        const who = currentLock.holderRole === "main" ? "Main Host" : "Another Guest Remote";
+        lockStatusPill.textContent = `Locked: ${who} Controlling`;
+        lockStatusPill.classList.add("locked-other");
+      } else if (iOwnLock) {
+        lockStatusPill.textContent = role === "main" ? "Control: Main Active" : "Control: TV Remote Active";
+        lockStatusPill.classList.add("owned");
+      } else {
+        lockStatusPill.textContent = "Control: Available (Tap to Claim)";
+      }
+    }
+
+    async function acquireExclusiveLock() {
+      if (role === "viewer") return false;
+      if (!lockRef) {
+        currentLock = { holderId: clientId, holderRole: role, expiresAt: Date.now() + LOCK_LEASE_MS };
+        refreshLockUi();
+        return true;
+      }
+
+      let granted = false;
+      try {
+        const res = await runTransaction(lockRef, (existing) => {
+          const now = Date.now();
+          const stale = !existing || !existing.holderId || now > (existing.expiresAt || 0);
+          if (stale || existing.holderId === clientId) {
+            granted = true;
+            return {
+              holderId: clientId,
+              holderRole: role,
+              expiresAt: now + LOCK_LEASE_MS
+            };
+          }
+          granted = false;
+          return existing;
+        });
+        if (res.committed && res.snapshot.val()?.holderId === clientId) {
+          currentLock = res.snapshot.val();
+          granted = true;
+        }
+      } catch (_) {}
+      refreshLockUi();
+      return granted;
+    }
+
+    async function releaseExclusiveLock() {
+      if (role === "viewer" || !lockRef) return;
+      if (isLockExpired(currentLock) || currentLock.holderId !== clientId) return;
+      try {
+        await runTransaction(lockRef, (existing) => {
+          if (existing && existing.holderId === clientId) {
+            return null;
+          }
+          return existing;
+        });
+      } catch (_) {}
+      currentLock = { holderId: null, holderRole: null, expiresAt: 0 };
+      refreshLockUi();
+    }
+
+    if (lockRef) {
+      onValue(lockRef, (snap) => {
+        const val = snap.val();
+        if (val && val.holderId) {
+          currentLock = val;
+        } else {
+          currentLock = { holderId: null, holderRole: null, expiresAt: 0 };
+        }
+        refreshLockUi();
+      });
+    }
+
+    setInterval(() => {
+      if (role !== "viewer" && lockRef && !isLockExpired(currentLock) && currentLock.holderId === clientId) {
+        set(lockRef, {
+          holderId: clientId,
+          holderRole: role,
+          expiresAt: Date.now() + LOCK_LEASE_MS
+        }).catch(() => {});
+      }
+      refreshLockUi();
+    }, 1500);
+
+    prevLineBtn.onclick = () => stepLine(-1);
+    nextLineBtn.onclick = () => stepLine(1);
+    resetLineBtn.onclick = () => jumpToLine(0);
+
+    tvUpBtn.onclick = () => stepLine(-1);
+    tvDownBtn.onclick = () => stepLine(1);
+    tvOkBtn.onclick = () => stepLine(1);
+    tvLeftBtn.onclick = () => stepLine(-3);
+    tvRightBtn.onclick = () => stepLine(3);
+    tvHomeBtn.onclick = () => jumpToLine(0);
+    tvReleaseBtn.onclick = releaseExclusiveLock;
+
+    async function stepLine(delta) {
+      if (!lyricLines.length) return;
+      const ok = await acquireExclusiveLock();
+      if (!ok || !canThisClientControl()) return;
+      setActiveLine(activeIndex + delta);
+    }
+
+    async function jumpToLine(idx) {
+      if (!lyricLines.length) return;
+      const ok = await acquireExclusiveLock();
+      if (!ok || !canThisClientControl()) return;
+      setActiveLine(idx);
+    }
+
+    refreshLockUi();
 
     function escapeHtml(str = "") {
       return String(str)
@@ -727,8 +1053,9 @@
       return groupMap;
     }
 
-    // 1. MULTI-CATALOG SEARCH
+    // 1. MULTI-CATALOG SEARCH (MAIN ONLY)
     async function universalSearch(query) {
+      if (role !== "main") return;
       const trimmed = query.trim();
       if (!trimmed) return;
       resultsScroll.innerHTML = `<div class="index-card"><div class="result-title">Searching web &amp; catalogs...</div><div class="result-detail">Query: "${escapeHtml(trimmed)}"</div></div>`;
@@ -921,17 +1248,15 @@
       renderAndAutoFitLyrics();
 
       if (roomRef) {
-        set(roomRef, {
-          title: currentTitle,
-          artist: currentArtist,
-          lines,
-          activeIndex: 0,
-          updatedAt: Date.now()
-        }).catch(() => {});
+        set(ref(db, `karaoke_session/${roomId}/title`), currentTitle).catch(() => {});
+        set(ref(db, `karaoke_session/${roomId}/artist`), currentArtist).catch(() => {});
+        set(ref(db, `karaoke_session/${roomId}/lines`), lines).catch(() => {});
+        set(ref(db, `karaoke_session/${roomId}/activeIndex`), 0).catch(() => {});
+        set(ref(db, `karaoke_session/${roomId}/updatedAt`), Date.now()).catch(() => {});
       }
     }
 
-    // 3. FIREBASE REALTIME SYNC
+    // 3. FIREBASE REALTIME SYNC (MAIN, GUEST VIEW & GUEST REMOTE)
     if (roomRef) {
       onValue(roomRef, (snapshot) => {
         const data = snapshot.val();
@@ -942,6 +1267,12 @@
         currentArtist = data.artist || "";
         lyricLines = data.lines;
         activeIndex = Math.min(Math.max(data.activeIndex || 0, 0), lyricLines.length - 1);
+
+        if (role === "remote") {
+          headerTitle.textContent = currentTitle;
+          headerArtist.textContent = `${currentArtist} • Line ${activeIndex + 1} of ${lyricLines.length}`;
+          return;
+        }
 
         if (songChanged) {
           renderAndAutoFitLyrics();
@@ -964,7 +1295,12 @@
         div.style.setProperty("--repeat-color", repeatMap.get(repeatKey));
       }
 
-      div.onclick = () => setActiveLine(index);
+      div.onclick = async () => {
+        if (role === "viewer") return;
+        const ok = await acquireExclusiveLock();
+        if (!ok || !canThisClientControl()) return;
+        setActiveLine(index);
+      };
       return div;
     }
 
@@ -1106,12 +1442,12 @@
       }
     });
 
-    // 6. SEQUENCE-FIRST VOICE RECOGNITION & HIGHLIGHTING
+    // 6. SEQUENCE-FIRST VOICE RECOGNITION & HIGHLIGHTING (MAIN ONLY)
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition = null;
     let isListening = false;
 
-    if (SpeechRecognition) {
+    if (SpeechRecognition && role === "main") {
       recognition = new SpeechRecognition();
       recognition.continuous = true;
       recognition.interimResults = true;
@@ -1137,8 +1473,8 @@
       };
     }
 
-    function matchSpokenToLyric(spokenText) {
-      if (!lyricLines.length) return;
+    async function matchSpokenToLyric(spokenText) {
+      if (!lyricLines.length || role !== "main") return;
       const spokenWords = normalize(spokenText).split(" ").filter(Boolean);
       if (!spokenWords.length) return;
 
@@ -1180,14 +1516,19 @@
       }
 
       if (bestIdx !== activeIndex) {
-        setActiveLine(bestIdx);
+        const ok = await acquireExclusiveLock();
+        if (ok && canThisClientControl()) {
+          setActiveLine(bestIdx);
+        }
       }
     }
 
-    micBtn.onclick = () => {
+    micBtn.onclick = async () => {
+      if (role !== "main") return;
       if (!recognition) return alert("SpeechRecognition not supported in this browser.");
       isListening = !isListening;
       if (isListening) {
+        await acquireExclusiveLock();
         recognition.lang = langSelect.value;
         try {
           recognition.start();
