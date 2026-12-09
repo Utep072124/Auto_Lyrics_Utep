@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Session &amp; Flies — Lyric Teleprompter</title>
+  <title>Session Flies — Lyric Teleprompter</title>
   <link rel="icon" type="image/jpeg" href="./icon.jpg" />
   <link rel="apple-touch-icon" href="./icon.jpg" />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -703,7 +703,7 @@
 
   <div class="top-bar">
     <div class="controls-row">
-      <span id="brand-badge" class="brand-tag">SESSION &amp; FLIES</span>
+      <span id="brand-badge" class="brand-tag">SESSION FLIES</span>
       <select id="lang-select" title="Voice Language">
         <option value="en-US">EN</option>
         <option value="fil-PH">PH/TL</option>
@@ -768,7 +768,7 @@
 
   <main id="portrait-stage">
     <div class="song-header">
-      <h2 id="header-title">Session &amp; Flies Lyric Stage</h2>
+      <h2 id="header-title">Session Flies Lyric Stage</h2>
       <p id="header-artist">Searches global catalogs + lyric sites &amp; auto-fits to portrait view</p>
     </div>
     <div id="lyrics-box">
@@ -838,8 +838,8 @@
       qrCloseBtn: document.getElementById("qr-close-btn")
     };
 
-    if (role === "viewer") el.brandBadge.textContent = "SESSION & FLIES • GUEST VIEW";
-    if (role === "remote") el.brandBadge.textContent = "SESSION & FLIES • TV REMOTE";
+    if (role === "viewer") el.brandBadge.textContent = "SESSION FLIES • GUEST VIEW";
+    if (role === "remote") el.brandBadge.textContent = "SESSION FLIES • TV REMOTE";
 
     const hasFirebaseConfig =
       Boolean(firebaseConfig.apiKey) &&
