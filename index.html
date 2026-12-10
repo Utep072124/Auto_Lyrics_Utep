@@ -628,9 +628,9 @@
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       font-weight: 700;
-      line-height: 1.25;
+      line-height: 1.18;
       letter-spacing: -0.01em;
-      padding: 3px 9px;
+      padding: 2px 8px;
       border-radius: 11px;
       cursor: pointer;
       text-shadow: 0 1px 2px rgba(255, 255, 255, 0.90);
@@ -917,14 +917,14 @@
     let lastFsNonce = 0;
     let activeModalUrl = "";
     let searchLockedByActiveLyrics = false;
+    
     let hasReceivedLiveRoomUpdate = false;
-
     let currentLock = {
       holderId: role === "main" ? clientId : null,
       holderRole: role === "main" ? "main" : null,
       expiresAt: role === "main" ? Date.now() + LOCK_LEASE_MS : 0
     };
-
+    
     function escapeHtml(str = "") {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -1535,7 +1535,7 @@
       return div;
     }
 
-    function renderAndAutoFitLyrics() {
+function renderAndAutoFitLyrics() {
       syncSearchLockState();
       el.headerTitle.textContent = currentTitle;
       el.headerArtist.textContent = currentArtist;
@@ -1545,26 +1545,27 @@
 
       const repeatMap = buildRepeatGroupMap(lyricLines);
       const useTwoCols = lyricLines.length > 28;
+      const tightGap = useTwoCols ? "3px 10px" : "2px";
 
       if (!useTwoCols) {
         el.lyricsBox.style.display = "flex";
         el.lyricsBox.style.flexDirection = "column";
-        el.lyricsBox.style.justifyContent = "space-between";
-        el.lyricsBox.style.gap = "4px";
+        el.lyricsBox.style.justifyContent = "flex-start";
+        el.lyricsBox.style.gap = tightGap;
         lyricLines.forEach((text, i) => el.lyricsBox.appendChild(createLyricNode(text, i, repeatMap)));
       } else {
         const mid = Math.ceil(lyricLines.length / 2);
         el.lyricsBox.style.display = "grid";
         el.lyricsBox.style.gridTemplateColumns = "minmax(0, 1fr) minmax(0, 1fr)";
-        el.lyricsBox.style.gap = "4px 14px";
-        el.lyricsBox.style.alignItems = "stretch";
+        el.lyricsBox.style.gap = tightGap;
+        el.lyricsBox.style.alignItems = "start";
 
         const leftCol = document.createElement("div");
         const rightCol = document.createElement("div");
         [leftCol, rightCol].forEach((col) => {
           col.style.display = "flex";
           col.style.flexDirection = "column";
-          col.style.justifyContent = "space-between";
+          col.style.gap = "2px";
           col.style.minWidth = "0";
         });
 
@@ -1579,7 +1580,7 @@
       }
 
       let low = 12;
-      let high = 42;
+      let high = lyricLines.length <= 16 ? 64 : 52;
       let best = 12;
 
       while (low <= high) {
@@ -1597,11 +1598,12 @@
       if (el.lyricsBox.scrollHeight > el.lyricsBox.clientHeight) {
         el.lyricsBox.style.justifyContent = "flex-start";
         el.lyricsBox.style.overflowY = "auto";
+      } else {
+        el.lyricsBox.style.justifyContent = "center";
       }
 
       updateHighlight(true);
     }
-
     function centerActiveLyric(instant = false) {
       const activeEl = el.lyricsBox.querySelector(".lyric-line.active");
       if (!activeEl) return;
