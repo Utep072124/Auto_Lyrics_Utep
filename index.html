@@ -91,6 +91,9 @@
     body.role-remote .top-bar {
       padding: 8px 10px;
     }
+    body.role-remote { 
+      touch-action: none;
+    }
 
     .controls-row {
       display: flex;
@@ -299,7 +302,9 @@
     .tv-key.tv-line1 {
       grid-column: 1 / -1;
     }
-
+    #tv-left-btn {
+      grid-column: 1;
+    }
     .remote-utility-row {
       display: flex;
       gap: 6px;
@@ -1169,7 +1174,7 @@
     let wheelAccum = 0;
     let touchStartY = null;
 
-    el.remoteDeck.addEventListener("wheel", (e) => {
+    document.body.addEventListener("wheel", (e) => {
       if (role !== "remote" || !lyricLines.length) return;
       e.preventDefault();
       wheelAccum += e.deltaY;
@@ -1182,12 +1187,12 @@
       }
     }, { passive: false });
 
-    el.remoteDeck.addEventListener("touchstart", (e) => {
+    document.body.addEventListener("touchstart", (e) => {
       if (role !== "remote" || !e.touches.length) return;
       touchStartY = e.touches[0].clientY;
     }, { passive: true });
 
-    el.remoteDeck.addEventListener("touchmove", (e) => {
+    document.body.addEventListener("touchmove", (e) => {
       if (role !== "remote" || touchStartY === null || !e.touches.length) return;
       const dy = touchStartY - e.touches[0].clientY;
       if (Math.abs(dy) >= 28) {
@@ -1196,7 +1201,7 @@
       }
     }, { passive: true });
 
-    el.remoteDeck.addEventListener("touchend", () => {
+    document.body.addEventListener("touchend", () => {
       touchStartY = null;
     });
 
