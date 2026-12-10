@@ -616,8 +616,12 @@
       justify-content: space-between;
       text-align: center;
       overflow: hidden;
+      scrollbar-width: none;
       scroll-behavior: smooth;
       -webkit-overflow-scrolling: touch;
+    }
+    #lyrics-box::-webkit-scrollbar {
+      display: none;
     }
 
     /* Minimal Transparent Glass-Bubble Lyrics */
@@ -917,14 +921,14 @@
     let lastFsNonce = 0;
     let activeModalUrl = "";
     let searchLockedByActiveLyrics = false;
-    
     let hasReceivedLiveRoomUpdate = false;
+
     let currentLock = {
       holderId: role === "main" ? clientId : null,
       holderRole: role === "main" ? "main" : null,
       expiresAt: role === "main" ? Date.now() + LOCK_LEASE_MS : 0
     };
-    
+
     function escapeHtml(str = "") {
       return String(str)
         .replace(/&/g, "&amp;")
@@ -1205,8 +1209,9 @@
       const nonce = Number(req.nonce || 0);
       if (nonce <= lastFsNonce) return;
       lastFsNonce = nonce;
-      await setFullScreenMode(true);
-      el.fsGestureBanner.style.display = document.fullscreenElement ? "none" : "flex";
+      if (!document.fullscreenElement) {
+        el.fsGestureBanner.style.display = "flex";
+      }
     }
 
     el.fsGestureBanner.onclick = async () => {
@@ -1477,9 +1482,11 @@
         if (!data) return;
         if (!hasReceivedLiveRoomUpdate) {
           hasReceivedLiveRoomUpdate = true;
-          if (role !== "main") {
-            applySyncedStageState(data);
+          if (role === "main") {
+            publishRoomPatch({ title: "", artist: "", lines: null, activeIndex: 0 });
+            return;
           }
+          applySyncedStageState(data);
           return;
         }
         handleIncomingSearchRequest(data.searchRequest);
@@ -1535,7 +1542,7 @@
       return div;
     }
 
-function renderAndAutoFitLyrics() {
+    function renderAndAutoFitLyrics() {
       syncSearchLockState();
       el.headerTitle.textContent = currentTitle;
       el.headerArtist.textContent = currentArtist;
@@ -1580,7 +1587,7 @@ function renderAndAutoFitLyrics() {
       }
 
       let low = 12;
-      let high = lyricLines.length <= 16 ? 64 : 52;
+      let high = lyricLines.length <= 12 ? 68 : lyricLines.length <= 28 ? 44 : 52;
       let best = 12;
 
       while (low <= high) {
@@ -1595,15 +1602,12 @@ function renderAndAutoFitLyrics() {
       }
 
       el.lyricsBox.style.fontSize = `${best}px`;
-      if (el.lyricsBox.scrollHeight > el.lyricsBox.clientHeight) {
-        el.lyricsBox.style.justifyContent = "flex-start";
-        el.lyricsBox.style.overflowY = "auto";
-      } else {
-        el.lyricsBox.style.justifyContent = "center";
-      }
+      el.lyricsBox.style.overflowY = "hidden";
+      el.lyricsBox.style.justifyContent = el.lyricsBox.scrollHeight <= el.lyricsBox.clientHeight ? "space-between" : "flex-start";
 
       updateHighlight(true);
     }
+
     function centerActiveLyric(instant = false) {
       const activeEl = el.lyricsBox.querySelector(".lyric-line.active");
       if (!activeEl) return;
