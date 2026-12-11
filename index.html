@@ -1466,7 +1466,7 @@
       }
     }
 
-    function handleIncomingSearchRequest(req) {
+function handleIncomingSearchRequest(req) {
       if (role !== "main" || !req?.query) return;
       const nonce = Number(req.nonce || 0);
       if (nonce > lastHandledSearchNonce) {
@@ -1476,26 +1476,38 @@
       }
     }
 
+    let freshMainResetDone = role !== "main";
+
     if (roomRef) {
       onValue(roomRef, (snapshot) => {
         const data = snapshot.val();
         if (!data) return;
+
         if (!hasReceivedLiveRoomUpdate) {
           hasReceivedLiveRoomUpdate = true;
           if (role === "main") {
+            lyricLines = [];
+            currentTitle = "";
+            currentArtist = "";
+            activeIndex = 0;
+            el.headerTitle.textContent = "Session Flies Lyric Stage";
+            el.headerArtist.textContent = "Searches global catalogs + lyric sites & auto-fits to portrait view";
+            el.lyricsBox.innerHTML = `<div class="lyric-line active">Tap the search box above to type any song, artist, or lyric line.</div>`;
             publishRoomPatch({ title: "", artist: "", lines: null, activeIndex: 0 });
+            freshMainResetDone = true;
             return;
           }
           applySyncedStageState(data);
           return;
         }
+
+        if (!freshMainResetDone) return;
         handleIncomingSearchRequest(data.searchRequest);
         handleIncomingFullscreenRequest(data.fullscreenRequest);
         applySyncedStageState(data);
       });
-    }
-
-    if (syncChannel) {
+    }          
+        if (syncChannel) {
       syncChannel.onmessage = (event) => {
         const msg = event.data;
         if (!msg) return;
