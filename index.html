@@ -627,7 +627,7 @@
     /* Minimal Transparent Glass-Bubble Lyrics */
     .lyric-line {
       color: #090d16;
-      background: rgba(248, 250, 252, 0.14);
+      background: rgba(248, 250, 252, 0.84);
       border: 1px solid rgba(255, 255, 255, 0.30);
       backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
@@ -648,8 +648,8 @@
     }
     .lyric-line.done {
       color: var(--done-text);
-      background: rgba(16, 185, 129, 0.12);
-      border-color: rgba(16, 185, 129, 0.26);
+      background: rgba(16, 185, 129, 0.52);
+      border-color: rgba(16, 185, 129, 0.56);
       font-weight: 600;
     }
     .lyric-line.active {
@@ -1204,10 +1204,11 @@
       syncChannel?.postMessage({ type: "fullscreen", fullscreenRequest: payload });
     };
 
+    const pageLoadedAt = Date.now();
     async function handleIncomingFullscreenRequest(req) {
       if (role !== "main" || !req?.active) return;
       const nonce = Number(req.nonce || 0);
-      if (nonce <= lastFsNonce) return;
+      if (nonce <= lastFsNonce || nonce < pageLoadedAt) return;
       lastFsNonce = nonce;
       if (!document.fullscreenElement) {
         el.fsGestureBanner.style.display = "flex";
