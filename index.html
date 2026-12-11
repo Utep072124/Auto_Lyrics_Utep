@@ -1554,7 +1554,7 @@ function handleIncomingSearchRequest(req) {
       return div;
     }
 
-function renderAndAutoFitLyrics() {
+    function renderAndAutoFitLyrics() {
       syncSearchLockState();
       el.headerTitle.textContent = currentTitle;
       el.headerArtist.textContent = currentArtist;
@@ -1564,19 +1564,18 @@ function renderAndAutoFitLyrics() {
 
       const repeatMap = buildRepeatGroupMap(lyricLines);
       const useTwoCols = lyricLines.length > 28;
-      const tightGap = useTwoCols ? "2px 8px" : "2px";
 
       if (!useTwoCols) {
         el.lyricsBox.style.display = "flex";
         el.lyricsBox.style.flexDirection = "column";
         el.lyricsBox.style.justifyContent = "space-between";
-        el.lyricsBox.style.gap = tightGap;
+        el.lyricsBox.style.gap = "4px";
         lyricLines.forEach((text, i) => el.lyricsBox.appendChild(createLyricNode(text, i, repeatMap)));
       } else {
         const mid = Math.ceil(lyricLines.length / 2);
         el.lyricsBox.style.display = "grid";
         el.lyricsBox.style.gridTemplateColumns = "minmax(0, 1fr) minmax(0, 1fr)";
-        el.lyricsBox.style.gap = tightGap;
+        el.lyricsBox.style.gap = "2px 16px";
         el.lyricsBox.style.alignItems = "stretch";
 
         const leftCol = document.createElement("div");
@@ -1585,9 +1584,7 @@ function renderAndAutoFitLyrics() {
           col.style.display = "flex";
           col.style.flexDirection = "column";
           col.style.justifyContent = "space-between";
-          col.style.gap = "2px";
           col.style.minWidth = "0";
-          col.style.height = "100%";
         });
 
         lyricLines.forEach((text, i) => {
@@ -1600,11 +1597,8 @@ function renderAndAutoFitLyrics() {
         el.lyricsBox.appendChild(rightCol);
       }
 
-      const allNodes = Array.from(el.lyricsBox.querySelectorAll(".lyric-line"));
-      allNodes.forEach((n) => { n.style.whiteSpace = "nowrap"; });
-
       let low = 12;
-      let high = lyricLines.length <= 12 ? 68 : useTwoCols ? 58 : 44;
+      let high = 42;
       let best = 12;
 
       while (low <= high) {
@@ -1619,16 +1613,14 @@ function renderAndAutoFitLyrics() {
       }
 
       el.lyricsBox.style.fontSize = `${best}px`;
-      allNodes.forEach((n) => { n.style.whiteSpace = "normal"; });
-
-      while (best > 12 && (el.lyricsBox.scrollHeight > el.lyricsBox.clientHeight || el.lyricsBox.scrollWidth > el.lyricsBox.clientWidth)) {
-        best--;
-        el.lyricsBox.style.fontSize = `${best}px`;
+      if (el.lyricsBox.scrollHeight > el.lyricsBox.clientHeight) {
+        el.lyricsBox.style.justifyContent = "flex-start";
+        el.lyricsBox.style.overflowY = "auto";
       }
 
-      el.lyricsBox.style.overflowY = "hidden";
       updateHighlight(true);
     }
+
     function centerActiveLyric(instant = false) {
       const activeEl = el.lyricsBox.querySelector(".lyric-line.active");
       if (!activeEl) return;
@@ -1653,6 +1645,7 @@ function renderAndAutoFitLyrics() {
       publishRoomPatch({ activeIndex });
       syncChannel?.postMessage({ type: "activeIndex", activeIndex });
     }
+
 
     // Fullscreen & Share UI
     async function setFullScreenMode(enable) {
