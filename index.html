@@ -630,7 +630,6 @@
       line-height: 1.26;
       letter-spacing: -0.01em;
       padding: 2px 8px;
-      border-radius: 11px;
       cursor: pointer;
       text-shadow: 0 1px 2px rgba(255, 255, 255, 0.90);
       transition: all 0.15s ease;
@@ -639,7 +638,7 @@
       cursor: default;
     }
     .lyric-line:hover {
-      background: rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.45);
     }
     .lyric-line.done {
       color: var(--done-text);
@@ -657,7 +656,7 @@
       text-shadow: none;
     }
     .lyric-line[data-repeat-group]:not(.active) {
-      border-left: 4px solid var(--repeat-color, transparent);
+      border-left: 2px solid var(--repeat-color, transparent);
     }
 
     /* Share QR Modal */
