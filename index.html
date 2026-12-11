@@ -1555,22 +1555,6 @@ function handleIncomingSearchRequest(req) {
       return div;
     }
 
-    function createLyricNode(text, index, repeatMap) {
-      const div = document.createElement("div");
-      div.className = "lyric-line";
-      div.dataset.index = String(index);
-      div.textContent = text;
-
-      const repeatKey = normalize(text);
-      if (repeatMap.has(repeatKey)) {
-        div.dataset.repeatGroup = repeatKey;
-        div.style.setProperty("--repeat-color", repeatMap.get(repeatKey));
-      }
-
-      div.onclick = () => moveLine(index, false);
-      return div;
-    }
-
     // 1. PUT getLineCountTargetFont HERE (right above renderAndAutoFitLyrics)
     function getLineCountTargetFont(lineCount, useTwoCols, isPortrait) {
       const effectiveLines = useTwoCols ? Math.ceil(lineCount / 2) : lineCount;
