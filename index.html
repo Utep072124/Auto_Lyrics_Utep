@@ -20,8 +20,10 @@
       --text-dark: #090d16;
       --accent: #0284c7;
       --accent-dark: #0369a1;
+      --active-bg: rgba(186, 230, 253, 0.94);
       --active-border: #1d4ed8;
       --done-text: #065f46;
+      --done-bg: rgba(16, 185, 129, 0.18);
       --tag-cover: #b45309;
       --tag-cover-bg: #fef3c7;
       --tag-web: #047857;
@@ -48,7 +50,7 @@
 
     /* Top Control & Search Bar */
     .top-bar {
-      padding: 7px 10px;
+      padding: 8px 12px;
       background: var(--card);
       border-bottom: 1.5px solid var(--border);
       box-shadow: 0 2px 10px rgba(15, 23, 42, 0.16);
@@ -79,6 +81,7 @@
     body.role-remote #fs-btn,
     body.role-remote #qr-viewer-btn,
     body.role-remote #qr-remote-btn,
+    body.role-remote #search-lock-btn,
     body.role-remote #reset-line-btn,
     body.role-remote #portrait-stage {
       display: none !important;
@@ -87,13 +90,13 @@
     body.role-remote .top-bar {
       padding: 8px 10px;
     }
-    body.role-remote {
+    body.role-remote { 
       touch-action: none;
     }
 
     .controls-row {
       display: flex;
-      gap: 4px;
+      gap: 6px;
       align-items: center;
       justify-content: space-between;
       max-width: 960px;
@@ -109,27 +112,27 @@
       display: inline-flex;
       align-items: center;
       justify-content: center;
-      padding: 7px 8px;
+      padding: 8px 10px;
       border-radius: 9px;
       border: 1.5px solid #1e293b;
       background: #0f172a;
       color: #f8fafc;
       font-weight: 800;
-      font-size: 10px;
+      font-size: 10.5px;
       letter-spacing: 0.02em;
       flex-shrink: 0;
       white-space: nowrap;
     }
 
     select, button.ctrl-btn {
-      padding: 7px 7px;
+      padding: 8px 9px;
       border-radius: 9px;
       border: 1.5px solid var(--border);
       background: var(--card-surface);
       color: var(--text-dark);
       font-family: inherit;
       font-weight: 700;
-      font-size: 10.5px;
+      font-size: 11px;
       cursor: pointer;
       transition: all 0.15s ease;
       flex-shrink: 0;
@@ -181,13 +184,13 @@
       gap: 8px;
       align-items: center;
       max-width: 960px;
-      margin: 6px auto 0;
+      margin: 7px auto 0;
     }
 
     input {
       flex: 1;
       min-width: 0;
-      padding: 7px 11px;
+      padding: 8px 12px;
       border-radius: 9px;
       border: 1.5px solid var(--border);
       background: var(--card-surface);
@@ -216,7 +219,7 @@
       gap: 6px;
       overflow-x: auto;
       max-width: 960px;
-      margin: 6px auto 0;
+      margin: 7px auto 0;
       padding-bottom: 2px;
       scrollbar-width: none;
       align-items: center;
@@ -295,29 +298,28 @@
     .tv-key.tv-center-bottom {
       grid-column: 2;
     }
-    .tv-key.tv-left-btn {
-      grid-column: 1;
-    }
     .tv-key.tv-line1 {
       grid-column: 1 / -1;
     }
-
+    #tv-left-btn {
+      grid-column: 1;
+    }
     .remote-utility-row {
       display: flex;
-      gap: 5px;
+      gap: 6px;
       align-items: center;
       flex-wrap: wrap;
     }
 
     .remote-card {
       flex: 0 0 auto;
-      padding: 5px 9px;
+      padding: 6px 10px;
       border-radius: 9px;
       border: 1.5px solid #64748b;
       background: var(--card-surface);
       color: var(--text-dark);
       font-family: inherit;
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 800;
       cursor: pointer;
       white-space: nowrap;
@@ -384,15 +386,15 @@
       border-color: #34d399;
     }
 
-    /* Compact Search Results Strip */
+    /* Search Results Strip */
     .results-scroll {
       display: flex;
-      gap: 7px;
+      gap: 8px;
       overflow-x: auto;
       overflow-y: hidden;
       max-width: 960px;
-      margin: 6px auto 0;
-      padding-bottom: 2px;
+      margin: 7px auto 0;
+      padding-bottom: 4px;
       scrollbar-width: thin;
       -webkit-overflow-scrolling: touch;
       align-items: stretch;
@@ -404,18 +406,18 @@
     .index-card {
       flex: 0 0 auto;
       background: var(--card-surface);
-      padding: 6px 9px;
+      padding: 8px 11px;
       border-radius: 10px;
       cursor: pointer;
       border: 1.5px solid var(--border);
-      width: 224px;
-      max-height: 86px;
+      width: 248px;
+      max-height: 112px;
       overflow-y: auto;
       scrollbar-width: thin;
       -webkit-overflow-scrolling: touch;
       display: flex;
       flex-direction: column;
-      gap: 2px;
+      gap: 3px;
       transition: border-color 0.15s ease, background 0.15s ease, box-shadow 0.15s ease;
     }
     .index-card:hover {
@@ -432,13 +434,13 @@
       display: flex;
       flex-wrap: wrap;
       align-items: center;
-      gap: 3px;
+      gap: 4px;
     }
 
     .badge {
-      font-size: 8.5px;
+      font-size: 9px;
       font-weight: 800;
-      padding: 1.5px 5px;
+      padding: 2px 6px;
       border-radius: 5px;
       text-transform: uppercase;
       background: #e0f2fe;
@@ -460,29 +462,29 @@
 
     .result-title {
       font-weight: 800;
-      font-size: 12px;
+      font-size: 12.5px;
       color: var(--text-dark);
-      line-height: 1.2;
+      line-height: 1.25;
       word-break: break-word;
     }
     .result-artist {
-      font-size: 10.5px;
+      font-size: 11px;
       font-weight: 700;
       color: var(--text-muted);
-      line-height: 1.2;
+      line-height: 1.25;
       word-break: break-word;
     }
     .result-detail {
-      font-size: 9.5px;
+      font-size: 10px;
       font-weight: 600;
       color: #475569;
-      line-height: 1.25;
+      line-height: 1.3;
       word-break: break-word;
     }
 
     .action-card {
       flex: 0 0 auto;
-      padding: 6px 12px;
+      padding: 8px 14px;
       border-radius: 10px;
       cursor: pointer;
       display: flex;
@@ -490,8 +492,8 @@
       justify-content: center;
       align-items: center;
       text-align: center;
-      min-width: 110px;
-      max-height: 86px;
+      min-width: 118px;
+      max-height: 112px;
     }
     .google-card {
       background: var(--card-surface);
@@ -502,11 +504,11 @@
       background: #ffffff;
     }
     .action-card strong {
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 800;
     }
     .action-card span {
-      font-size: 9.5px;
+      font-size: 10px;
       opacity: 0.9;
       margin-top: 2px;
       font-weight: 600;
@@ -518,12 +520,12 @@
       flex: 1;
       width: 100%;
       max-width: 720px;
-      margin: 6px auto;
-      padding: 12px 16px;
+      margin: 8px auto;
+      padding: 14px 18px;
       background-color: var(--stage-bg);
       border: 1.5px solid #475569;
       border-radius: 14px;
-      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.75);
+      box-shadow: 0 6px 24px rgba(15, 23, 42, 0.24);
       display: flex;
       flex-direction: column;
       overflow: hidden;
@@ -537,8 +539,8 @@
       background-position: center 42%;
       background-repeat: no-repeat;
       background-size: cover;
-      opacity: 0.24;
-      filter: grayscale(65%) contrast(1.08);
+      opacity: 0.20;
+      filter: grayscale(75%) contrast(1.06);
       pointer-events: none;
       z-index: 0;
     }
@@ -552,13 +554,13 @@
       align-items: center;
       justify-content: center;
       gap: 8px;
-      padding: 7px 12px;
-      margin-bottom: 6px;
+      padding: 8px 12px;
+      margin-bottom: 8px;
       border-radius: 10px;
       border: 1.5px solid #0284c7;
       background: #e0f2fe;
       color: #0369a1;
-      font-size: 11.5px;
+      font-size: 12px;
       font-weight: 800;
       cursor: pointer;
       flex-shrink: 0;
@@ -587,13 +589,13 @@
 
     .song-header {
       text-align: center;
-      padding-bottom: 6px;
-      margin-bottom: 6px;
+      padding-bottom: 8px;
+      margin-bottom: 8px;
       border-bottom: 2px solid rgba(71, 85, 105, 0.28);
       flex-shrink: 0;
     }
     .song-header h2 {
-      font-size: 17px;
+      font-size: 18px;
       font-weight: 800;
       color: var(--text-dark);
       letter-spacing: -0.01em;
@@ -602,7 +604,7 @@
       text-overflow: ellipsis;
     }
     .song-header p {
-      font-size: 13px;
+      font-size: 12px;
       font-weight: 700;
       color: var(--text-muted);
       margin-top: 2px;
@@ -616,49 +618,46 @@
       justify-content: space-between;
       text-align: center;
       overflow: hidden;
-      scrollbar-width: none;
       scroll-behavior: smooth;
       -webkit-overflow-scrolling: touch;
     }
-    
-    /* Minimal Transparent Glass-Bubble Lyrics */
+/* Minimal transparent iPhone-style bubble over logo */
     .lyric-line {
       color: #090d16;
-      background: rgba(248, 250, 252, 0.35);
+      background: rgba(248, 250, 252, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.28);
+      backdrop-filter: blur(4px);
       -webkit-backdrop-filter: blur(4px);
       font-weight: 700;
-      line-height: 1.26;
+      line-height: 1.25;
       letter-spacing: -0.01em;
-      padding: 2px 8px;
+      padding: 3px 8px;
+      border-radius: 10px;
       cursor: pointer;
-      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.90);
+      text-shadow: 0 1px 2px rgba(255, 255, 255, 0.85);
       transition: all 0.15s ease;
-    }
-    body.role-viewer .lyric-line {
-      cursor: default;
-    }
-    .lyric-line:hover {
-      background: rgba(255, 255, 255, 0.45);
     }
     .lyric-line.done {
       color: var(--done-text);
       background: rgba(16, 185, 129, 0.12);
-      border-color: rgba(16, 185, 129, 0.26);
+      border-color: rgba(16, 185, 129, 0.25);
       font-weight: 600;
     }
     .lyric-line.active {
       color: #090d16;
       font-weight: 800;
-      background: var(--active-bg);
-      background: rgba(186, 230, 253, 0.44);
-      transform: scale(1.015);
-      box-shadow: 0 2px 8px rgba(29, 78, 216, 0.18);
-      text-shadow: none;
-    }
-    .lyric-line[data-repeat-group]:not(.active) {
-      border-left: 2px solid var(--repeat-color, transparent);
+      background: rgba(186, 230, 253, 0.42);
+      border: 1.5px solid var(--active-border);
+      box-shadow: 0 2px 10px rgba(29, 78, 216, 0.18);
     }
 
+    /* Compact result cards for taller lyric stage */
+    .index-card {
+      padding: 6px 9px;
+      width: 224px;
+      max-height: 86px;
+      gap: 2px;
+    }
     /* Share QR Modal */
     .qr-modal {
       display: none;
@@ -753,7 +752,7 @@
   </div>
 
   <div class="top-bar">
-    <div class="controls-row">
+ <div class="controls-row">
       <span id="brand-badge" class="brand-tag">SESSION FLIES</span>
       <select id="lang-select" title="Voice Language">
         <option value="en-US">EN</option>
@@ -763,7 +762,7 @@
       <button id="mic-btn" class="ctrl-btn" type="button">Mic Off</button>
       <button id="fs-btn" class="ctrl-btn" type="button">⛶ Full Screen</button>
     </div>
-
+    
     <div class="search-row">
       <input
         id="search-input"
@@ -791,7 +790,7 @@
       <div class="tv-dpad" role="group" aria-label="TV directional lyric remote">
         <button id="tv-up-btn" class="tv-key tv-center-top" type="button" title="Up: Previous Line">▲ Up</button>
 
-        <button id="tv-left-btn" class="tv-key tv-left-btn" type="button" title="Left: Jump Back 3 Lines">◀ Left</button>
+        <button id="tv-left-btn" class="tv-key" type="button" title="Left: Jump Back 3 Lines">◀ Left</button>
         <button id="tv-ok-btn" class="tv-key tv-ok" type="button" title="OK: Next Line">OK</button>
         <button id="tv-right-btn" class="tv-key" type="button" title="Right: Jump Forward 3 Lines">Right ▶</button>
 
@@ -799,8 +798,8 @@
         <button id="tv-home-btn" class="tv-key tv-line1" type="button" title="Jump to Line 1">⏮ Line 1</button>
       </div>
 
-      <div class="remote-utility-row">
-        <button id="search-lock-btn" class="remote-card" type="button" style="display:none;">🔓 S.Lock</button>
+<div class="remote-utility-row">
+        <button id="search-lock-btn" class="remote-card" type="button" style="display:none;">🔓 Lock Search</button>
         <button id="reset-line-btn" class="remote-card" type="button">⏮ Line 1</button>
 
         <button id="qr-viewer-btn" class="remote-card sync-accent" type="button">📱 Guest View QR</button>
@@ -809,8 +808,7 @@
 
         <button id="lock-status-pill" class="lock-pill" type="button" title="Tap to claim or release control">Control: Main Active</button>
       </div>
-    </div>
-
+      
     <div id="results-scroll" class="results-scroll" aria-label="Search results"></div>
   </div>
 
@@ -859,6 +857,7 @@
       searchInput: document.getElementById("search-input"),
       searchBtn: document.getElementById("search-btn"),
       searchLockBtn: document.getElementById("search-lock-btn"),
+      remoteDeck: document.getElementById("remote-deck"),
       remoteSearchInput: document.getElementById("remote-search-input"),
       remoteSearchBtn: document.getElementById("remote-search-btn"),
       remoteFsBtn: document.getElementById("remote-fs-btn"),
@@ -877,6 +876,8 @@
       tvRightBtn: document.getElementById("tv-right-btn"),
       tvOkBtn: document.getElementById("tv-ok-btn"),
       tvHomeBtn: document.getElementById("tv-home-btn"),
+      prevLineBtn: document.getElementById("prev-line-btn"),
+      nextLineBtn: document.getElementById("next-line-btn"),
       resetLineBtn: document.getElementById("reset-line-btn"),
       qrViewerBtn: document.getElementById("qr-viewer-btn"),
       qrRemoteBtn: document.getElementById("qr-remote-btn"),
@@ -892,6 +893,12 @@
     if (role === "viewer") el.brandBadge.textContent = "SESSION FLIES • GUEST VIEW";
     if (role === "remote") el.brandBadge.textContent = "SESSION FLIES • TV REMOTE";
 
+    const hasFirebaseConfig =
+      Boolean(firebaseConfig.apiKey) &&
+      !firebaseConfig.apiKey.startsWith("PASTE_") &&
+      Boolean(firebaseConfig.databaseURL) &&
+      !firebaseConfig.databaseURL.includes("PASTE_");
+
     let db = null;
     let roomRef = null;
     let lockRef = null;
@@ -899,13 +906,15 @@
       ? new BroadcastChannel(`session_flies_${roomId}`)
       : null;
 
-    try {
-      const app = initializeApp(firebaseConfig);
-      db = getDatabase(app);
-      roomRef = ref(db, `karaoke_session/${roomId}`);
-      lockRef = ref(db, `karaoke_session/${roomId}/controllerLock`);
-    } catch (err) {
-      console.warn("Firebase init skipped:", err);
+    if (hasFirebaseConfig) {
+      try {
+        const app = initializeApp(firebaseConfig);
+        db = getDatabase(app);
+        roomRef = ref(db, `karaoke_session/${roomId}`);
+        lockRef = ref(db, `karaoke_session/${roomId}/controllerLock`);
+      } catch (err) {
+        console.warn("Firebase init skipped:", err);
+      }
     }
 
     let lyricLines = [];
@@ -916,7 +925,6 @@
     let lastFsNonce = 0;
     let activeModalUrl = "";
     let searchLockedByActiveLyrics = false;
-    let hasReceivedLiveRoomUpdate = false;
 
     let currentLock = {
       holderId: role === "main" ? clientId : null,
@@ -990,7 +998,7 @@
 
       el.searchLockBtn.style.display = role === "main" && hasActiveSong ? "inline-block" : "none";
       el.searchLockBtn.classList.toggle("is-locked", locked);
-      el.searchLockBtn.textContent = locked ? "🔒 S.Locked" : "🔓 S.Lock";
+      el.searchLockBtn.textContent = locked ? "🔒S.Locked" : "🔓 S.Lock";
     }
 
     el.searchLockBtn.onclick = () => {
@@ -1030,13 +1038,14 @@
       const blockedByOther = !expired && currentLock.holderId !== clientId;
       const canControl = role !== "viewer" && !blockedByOther;
 
-      [
-        el.resetLineBtn,
-        el.tvUpBtn, el.tvDownBtn, el.tvLeftBtn, el.tvRightBtn, el.tvOkBtn, el.tvHomeBtn,
-        el.remoteSearchBtn, el.remoteFsBtn
-      ].forEach((btn) => {
-        if (btn) btn.disabled = !canControl;
-      });
+    // In refreshLockUi()
+    [
+      el.resetLineBtn,
+      el.tvUpBtn, el.tvDownBtn, el.tvLeftBtn, el.tvRightBtn, el.tvOkBtn, el.tvHomeBtn,
+      el.remoteSearchBtn, el.remoteFsBtn
+    ].forEach((btn) => {
+      if (btn) btn.disabled = !canControl;
+    });
 
       el.lockStatusPill.classList.remove("locked-other", "owned");
 
@@ -1148,6 +1157,8 @@
       setActiveLine(isRelative ? activeIndex + targetIdx : targetIdx);
     }
 
+    el.prevLineBtn.onclick = () => moveLine(-1, true);
+    el.nextLineBtn.onclick = () => moveLine(1, true);
     el.resetLineBtn.onclick = () => moveLine(0, false);
     el.tvUpBtn.onclick = () => moveLine(-1, true);
     el.tvDownBtn.onclick = () => moveLine(1, true);
@@ -1174,7 +1185,6 @@
 
     document.body.addEventListener("touchstart", (e) => {
       if (role !== "remote" || !e.touches.length) return;
-      if (e.target.closest("input, button")) return;
       touchStartY = e.touches[0].clientY;
     }, { passive: true });
 
@@ -1204,9 +1214,8 @@
       const nonce = Number(req.nonce || 0);
       if (nonce <= lastFsNonce) return;
       lastFsNonce = nonce;
-      if (!document.fullscreenElement) {
-        el.fsGestureBanner.style.display = "flex";
-      }
+      await setFullScreenMode(true);
+      el.fsGestureBanner.style.display = document.fullscreenElement ? "none" : "flex";
     }
 
     el.fsGestureBanner.onclick = async () => {
@@ -1461,7 +1470,7 @@
       }
     }
 
-function handleIncomingSearchRequest(req) {
+    function handleIncomingSearchRequest(req) {
       if (role !== "main" || !req?.query) return;
       const nonce = Number(req.nonce || 0);
       if (nonce > lastHandledSearchNonce) {
@@ -1471,38 +1480,23 @@ function handleIncomingSearchRequest(req) {
       }
     }
 
-    let freshMainResetDone = role !== "main";
+let hasReceivedLiveRoomUpdate = false;
 
     if (roomRef) {
       onValue(roomRef, (snapshot) => {
         const data = snapshot.val();
         if (!data) return;
-
         if (!hasReceivedLiveRoomUpdate) {
           hasReceivedLiveRoomUpdate = true;
-          if (role === "main") {
-            lyricLines = [];
-            currentTitle = "";
-            currentArtist = "";
-            activeIndex = 0;
-            el.headerTitle.textContent = "Session Flies Lyric Stage";
-            el.headerArtist.textContent = "Searches global catalogs + lyric sites & auto-fits to portrait view";
-            el.lyricsBox.innerHTML = `<div class="lyric-line active">Tap the search box above to type any song, artist, or lyric line.</div>`;
-            publishRoomPatch({ title: "", artist: "", lines: null, activeIndex: 0 });
-            freshMainResetDone = true;
-            return;
-          }
-          applySyncedStageState(data);
           return;
         }
-
-        if (!freshMainResetDone) return;
         handleIncomingSearchRequest(data.searchRequest);
         handleIncomingFullscreenRequest(data.fullscreenRequest);
         applySyncedStageState(data);
       });
-    }          
-        if (syncChannel) {
+    }
+    
+    if (syncChannel) {
       syncChannel.onmessage = (event) => {
         const msg = event.data;
         if (!msg) return;
@@ -1549,7 +1543,7 @@ function handleIncomingSearchRequest(req) {
       return div;
     }
 
-function renderAndAutoFitLyrics() {
+    function renderAndAutoFitLyrics() {
       syncSearchLockState();
       el.headerTitle.textContent = currentTitle;
       el.headerArtist.textContent = currentArtist;
@@ -1559,19 +1553,18 @@ function renderAndAutoFitLyrics() {
 
       const repeatMap = buildRepeatGroupMap(lyricLines);
       const useTwoCols = lyricLines.length > 28;
-      const tightGap = useTwoCols ? "2px 8px" : "2px";
 
       if (!useTwoCols) {
         el.lyricsBox.style.display = "flex";
         el.lyricsBox.style.flexDirection = "column";
         el.lyricsBox.style.justifyContent = "space-between";
-        el.lyricsBox.style.gap = tightGap;
+        el.lyricsBox.style.gap = "4px";
         lyricLines.forEach((text, i) => el.lyricsBox.appendChild(createLyricNode(text, i, repeatMap)));
       } else {
         const mid = Math.ceil(lyricLines.length / 2);
         el.lyricsBox.style.display = "grid";
         el.lyricsBox.style.gridTemplateColumns = "minmax(0, 1fr) minmax(0, 1fr)";
-        el.lyricsBox.style.gap = tightGap;
+        el.lyricsBox.style.gap = "4px 14px";
         el.lyricsBox.style.alignItems = "stretch";
 
         const leftCol = document.createElement("div");
@@ -1580,9 +1573,7 @@ function renderAndAutoFitLyrics() {
           col.style.display = "flex";
           col.style.flexDirection = "column";
           col.style.justifyContent = "space-between";
-          col.style.gap = "2px";
           col.style.minWidth = "0";
-          col.style.height = "100%";
         });
 
         lyricLines.forEach((text, i) => {
@@ -1595,11 +1586,8 @@ function renderAndAutoFitLyrics() {
         el.lyricsBox.appendChild(rightCol);
       }
 
-      const allNodes = Array.from(el.lyricsBox.querySelectorAll(".lyric-line"));
-      allNodes.forEach((n) => { n.style.whiteSpace = "nowrap"; });
-
       let low = 12;
-      let high = lyricLines.length <= 12 ? 68 : useTwoCols ? 58 : 44;
+      let high = 42;
       let best = 12;
 
       while (low <= high) {
@@ -1614,16 +1602,14 @@ function renderAndAutoFitLyrics() {
       }
 
       el.lyricsBox.style.fontSize = `${best}px`;
-      allNodes.forEach((n) => { n.style.whiteSpace = "normal"; });
-
-      while (best > 12 && (el.lyricsBox.scrollHeight > el.lyricsBox.clientHeight || el.lyricsBox.scrollWidth > el.lyricsBox.clientWidth)) {
-        best--;
-        el.lyricsBox.style.fontSize = `${best}px`;
+      if (el.lyricsBox.scrollHeight > el.lyricsBox.clientHeight) {
+        el.lyricsBox.style.justifyContent = "flex-start";
+        el.lyricsBox.style.overflowY = "auto";
       }
 
-      el.lyricsBox.style.overflowY = "hidden";
       updateHighlight(true);
     }
+
     function centerActiveLyric(instant = false) {
       const activeEl = el.lyricsBox.querySelector(".lyric-line.active");
       if (!activeEl) return;
