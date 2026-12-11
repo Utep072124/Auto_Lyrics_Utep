@@ -1555,6 +1555,37 @@ function handleIncomingSearchRequest(req) {
       return div;
     }
 
+    function createLyricNode(text, index, repeatMap) {
+      const div = document.createElement("div");
+      div.className = "lyric-line";
+      div.dataset.index = String(index);
+      div.textContent = text;
+
+      const repeatKey = normalize(text);
+      if (repeatMap.has(repeatKey)) {
+        div.dataset.repeatGroup = repeatKey;
+        div.style.setProperty("--repeat-color", repeatMap.get(repeatKey));
+      }
+
+      div.onclick = () => moveLine(index, false);
+      return div;
+    }
+
+    // 1. PUT getLineCountTargetFont HERE (right above renderAndAutoFitLyrics)
+    function getLineCountTargetFont(lineCount, useTwoCols, isPortrait) {
+      const effectiveLines = useTwoCols ? Math.ceil(lineCount / 2) : lineCount;
+      const heightBoost = isPortrait ? 1.12 : 1.0;
+
+      let base;
+      if (effectiveLines <= 10) base = 48;
+      else if (effectiveLines <= 16) base = 38;
+      else if (effectiveLines <= 22) base = 30;
+      else if (effectiveLines <= 28) base = 24;
+      else if (effectiveLines <= 36) base = 20;
+      else base = 16;
+
+      return Math.round(base * heightBoost);
+    }
     function renderAndAutoFitLyrics() {
       syncSearchLockState();
       el.headerTitle.textContent = currentTitle;
@@ -1593,19 +1624,25 @@ function handleIncomingSearchRequest(req) {
           if (i < mid) leftCol.appendChild(node);
           else rightCol.appendChild(node);
         });
-
+        
         el.lyricsBox.appendChild(leftCol);
         el.lyricsBox.appendChild(rightCol);
       }
 
+      const isPortrait = el.lyricsBox.clientHeight >= el.lyricsBox.clientWidth;
+      const targetFont = getLineCountTargetFont(lyricLines.length, useTwoCols, isPortrait);
+
       let low = 12;
-      let high = 42;
-      let best = 12;
+      let high = Math.max(low, Math.min(72, targetFont));
+      let best = low;
 
       while (low <= high) {
         const midFont = Math.floor((low + high) / 2);
         el.lyricsBox.style.fontSize = `${midFont}px`;
-        if (el.lyricsBox.scrollHeight <= el.lyricsBox.clientHeight && el.lyricsBox.scrollWidth <= el.lyricsBox.clientWidth) {
+        if (
+          el.lyricsBox.scrollHeight <= el.lyricsBox.clientHeight &&
+          el.lyricsBox.scrollWidth <= el.lyricsBox.clientWidth
+        ) {
           best = midFont;
           low = midFont + 1;
         } else {
@@ -1614,6 +1651,7 @@ function handleIncomingSearchRequest(req) {
       }
 
       el.lyricsBox.style.fontSize = `${best}px`;
+
       if (el.lyricsBox.scrollHeight > el.lyricsBox.clientHeight) {
         el.lyricsBox.style.justifyContent = "flex-start";
         el.lyricsBox.style.overflowY = "auto";
