@@ -1219,7 +1219,7 @@
       refreshLockUi();
     }, 1500);
 
-    // Line Navigation, Remote Gestures & Remote Fullscreen
+    // Line Navigation, Remote Gestures, Bluetooth/D-Pad Keys & Remote Fullscreen
     async function moveLine(targetIdx, isRelative = false) {
       if (!lyricLines.length) return;
       const ok = await acquireExclusiveLock();
@@ -1234,6 +1234,40 @@
     el.tvLeftBtn.onclick = () => moveLine(-3, true);
     el.tvRightBtn.onclick = () => moveLine(3, true);
     el.tvHomeBtn.onclick = () => moveLine(0, false);
+
+    document.addEventListener("keydown", (e) => {
+      if (e.target && (e.target.tagName === "INPUT" || e.target.tagName === "TEXTAREA" || e.target.tagName === "SELECT")) {
+        return;
+      }
+      if (role === "viewer" || !lyricLines.length) return;
+
+      switch (e.key) {
+        case "ArrowDown":
+        case "PageDown":
+        case "Enter":
+        case " ":
+          e.preventDefault();
+          moveLine(1, true);
+          break;
+        case "ArrowUp":
+        case "PageUp":
+          e.preventDefault();
+          moveLine(-1, true);
+          break;
+        case "ArrowRight":
+          e.preventDefault();
+          moveLine(3, true);
+          break;
+        case "ArrowLeft":
+          e.preventDefault();
+          moveLine(-3, true);
+          break;
+        case "Home":
+          e.preventDefault();
+          moveLine(0, false);
+          break;
+      }
+    });
 
     let wheelAccum = 0;
     let touchStartY = null;
@@ -1308,6 +1342,7 @@
         el.remoteSearchInput.focus();
         return;
       }
+      el.remoteSearchInput.blur();
       const ok = await acquireExclusiveLock();
       if (!ok || !canThisClientControl()) return;
       remoteFontOffset = 0;
