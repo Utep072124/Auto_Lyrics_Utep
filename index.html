@@ -902,6 +902,10 @@
 
     const REPEAT_PALETTE = ["#d97706", "#7c3aed", "#db2777", "#0d9488", "#ea580c", "#4f46e5"];
     const LOCK_LEASE_MS = 4500;
+    const MIN_FONT_SIZE = 6;
+    const MAX_FONT_SIZE = 84;
+    const MIN_FONT_OFFSET = -24;
+    const MAX_FONT_OFFSET = 16;
 
     const urlParams = new URLSearchParams(window.location.search);
     const roomId = (urlParams.get("room") || "default_room").replace(/[^a-zA-Z0-9_-]/g, "") || "default_room";
@@ -998,6 +1002,10 @@
 
     function normalize(str) {
       return str.toLowerCase().replace(/[^a-z0-9\s]/g, " ").replace(/\s+/g, " ").trim();
+    }
+
+    function clampFontOffset(val) {
+      return Math.min(MAX_FONT_OFFSET, Math.max(MIN_FONT_OFFSET, Number(val) || 0));
     }
 
     function getRoleShareUrl(targetRole) {
@@ -1270,7 +1278,7 @@
     async function nudgeRemoteFontOffset(delta) {
       const ok = await acquireExclusiveLock();
       if (!ok || !canThisClientControl()) return;
-      remoteFontOffset = Math.min(16, Math.max(-10, remoteFontOffset + delta));
+      remoteFontOffset = clampFontOffset(remoteFontOffset + delta);
       publishRoomPatch({ fontOffset: remoteFontOffset });
       syncChannel?.postMessage({ type: "fontOffset", fontOffset: remoteFontOffset });
     }
@@ -1543,7 +1551,7 @@
         setMainFullscreenBadge(data.isMainFullscreen);
       }
       if (typeof data.fontOffset === "number" && role === "main") {
-        manualFontOffset = Math.min(16, Math.max(-10, data.fontOffset));
+        manualFontOffset = clampFontOffset(data.fontOffset);
         if (lyricLines.length) applyManualFontSize();
       }
       if (!Array.isArray(data.lines) || !data.lines.length) return;
@@ -1588,7 +1596,7 @@
           setMainFullscreenBadge(data.isMainFullscreen);
         }
         if (typeof data.fontOffset === "number" && role === "main") {
-          manualFontOffset = Math.min(16, Math.max(-10, data.fontOffset));
+          manualFontOffset = clampFontOffset(data.fontOffset);
           if (lyricLines.length) applyManualFontSize();
         }
 
@@ -1628,7 +1636,7 @@
         else if (msg.type === "search") handleIncomingSearchRequest(msg.searchRequest);
         else if (msg.type === "fullscreen") handleIncomingFullscreenRequest(msg.fullscreenRequest);
         else if (msg.type === "fontOffset" && typeof msg.fontOffset === "number" && role === "main") {
-          manualFontOffset = Math.min(16, Math.max(-10, msg.fontOffset));
+          manualFontOffset = clampFontOffset(msg.fontOffset);
           if (lyricLines.length) applyManualFontSize();
         } else if (msg.type === "mainFullscreen" && typeof msg.isMainFullscreen === "boolean") {
           setMainFullscreenBadge(msg.isMainFullscreen);
@@ -1687,7 +1695,7 @@
 
     function applyManualFontSize() {
       if (!lyricLines.length) return;
-      const finalSize = Math.min(84, Math.max(10, baseFittedFontSize + manualFontOffset));
+      const finalSize = Math.min(MAX_FONT_SIZE, Math.max(MIN_FONT_SIZE, baseFittedFontSize + manualFontOffset));
       el.lyricsBox.style.fontSize = `${finalSize}px`;
       if (el.lyricsBox.scrollHeight > el.lyricsBox.clientHeight) {
         el.lyricsBox.style.justifyContent = "flex-start";
@@ -1744,7 +1752,7 @@
       const isPortrait = el.lyricsBox.clientHeight >= el.lyricsBox.clientWidth;
       const targetFont = getLineCountTargetFont(lyricLines.length, useTwoCols, isPortrait);
 
-      let low = 12;
+      let low = 8;
       let high = Math.max(low, Math.min(72, targetFont));
       let best = low;
 
@@ -1768,12 +1776,12 @@
     }
 
     el.fsFontPlusBtn.onclick = () => {
-      manualFontOffset = Math.min(16, manualFontOffset + 2);
+      manualFontOffset = clampFontOffset(manualFontOffset + 2);
       applyManualFontSize();
     };
 
     el.fsFontMinusBtn.onclick = () => {
-      manualFontOffset = Math.max(-10, manualFontOffset - 2);
+      manualFontOffset = clampFontOffset(manualFontOffset - 2);
       applyManualFontSize();
     };
 
