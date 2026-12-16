@@ -345,12 +345,37 @@
       color: #92400e;
     }
 
-    #remote-fs-btn {
+    #remote-fs-btn,
+    #remote-fs-minus-btn,
+    #remote-fs-plus-btn,
+    #remote-fs-caution {
       display: none;
     }
     body.role-remote #remote-fs-btn {
       display: inline-flex;
       align-items: center;
+    }
+    body.role-remote #remote-fs-minus-btn,
+    body.role-remote #remote-fs-plus-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 5px 8px;
+    }
+    body.role-remote #remote-fs-caution {
+      display: inline-flex;
+      align-items: center;
+      font-size: 10px;
+      font-weight: 700;
+      color: #92400e;
+      background: #fef3c7;
+      border: 1px solid #f59e0b;
+      border-radius: 8px;
+      padding: 4px 8px;
+      line-height: 1.2;
+    }
+    body.role-remote.main-is-fullscreen #remote-fs-caution {
+      display: none;
     }
 
     .lock-pill {
@@ -519,7 +544,7 @@
       width: 100%;
       max-width: 720px;
       margin: 6px auto;
-      padding: 12px 16px;
+      padding: 10px 14px;
       background-color: var(--stage-bg);
       border: 1.5px solid #475569;
       border-radius: 14px;
@@ -581,14 +606,14 @@
       max-width: 820px;
     }
     body.is-fullscreen .song-header {
-      padding-right: 115px;
+      padding-right: 175px;
       padding-left: 12px;
     }
 
     .song-header {
       text-align: center;
-      padding-bottom: 6px;
-      margin-bottom: 6px;
+      padding-bottom: 5px;
+      margin-bottom: 5px;
       border-bottom: 2px solid rgba(71, 85, 105, 0.28);
       flex-shrink: 0;
     }
@@ -624,7 +649,7 @@
       display: none;
     }
 
-    /* Minimal Transparent Glass-Bubble Lyrics */
+    /* Minimal Transparent Glass-Bubble Lyrics with Tight Gaps */
     .lyric-line {
       color: #090d16;
       background: rgba(248, 250, 252, 0.02);
@@ -632,10 +657,10 @@
       backdrop-filter: blur(1px);
       -webkit-backdrop-filter: blur(1px);
       font-weight: 700;
-      line-height: 1.18;
+      line-height: 1.14;
       letter-spacing: -0.01em;
-      padding: 2px 8px;
-      border-radius: 11px;
+      padding: 1px 8px;
+      border-radius: 10px;
       cursor: pointer;
       text-shadow: 0 1px 2px rgba(255, 255, 255, 0.90);
       transition: all 0.15s ease;
@@ -716,34 +741,58 @@
       justify-content: center;
     }
 
-    /* Fullscreen Exit Button */
-    #exit-fs-btn {
+    /* Fullscreen Floating Font +/- & Exit Controls */
+    .fs-float-controls {
       display: none;
       position: fixed;
       top: 12px;
       right: 12px;
       z-index: 50;
+      gap: 6px;
+      align-items: center;
+    }
+    body.is-fullscreen .fs-float-controls {
+      display: flex;
+    }
+    .fs-step-card,
+    .fs-exit-card {
       background: #f1f5f9;
       border: 1.5px solid #64748b;
       color: var(--text-dark);
-      padding: 8px 14px;
       border-radius: 10px;
-      font-size: 12px;
-      font-weight: 700;
+      font-family: inherit;
+      line-height: 1;
       box-shadow: 0 4px 12px rgba(15, 23, 42, 0.2);
       cursor: pointer;
     }
-    #exit-fs-btn:hover {
+    .fs-step-card {
+      padding: 7px 11px;
+      font-size: 13px;
+      font-weight: 800;
+    }
+    .fs-step-card:hover {
       background: #e2e8f0;
     }
-    body.is-fullscreen #exit-fs-btn {
-      display: block;
+    .fs-step-card:active {
+      transform: scale(0.96);
+    }
+    .fs-exit-card {
+      padding: 8px 12px;
+      font-size: 12px;
+      font-weight: 700;
+    }
+    .fs-exit-card:hover {
+      background: #e2e8f0;
     }
   </style>
 </head>
 <body>
 
-  <button id="exit-fs-btn" type="button">✕ Exit Full Screen</button>
+  <div class="fs-float-controls" aria-label="Full screen font size and exit controls">
+    <button id="fs-font-minus-btn" class="fs-step-card" type="button" title="Smaller Lyrics (−)">−</button>
+    <button id="fs-font-plus-btn" class="fs-step-card" type="button" title="Larger Lyrics (+)">+</button>
+    <button id="exit-fs-btn" class="fs-exit-card" type="button">✕ Exit Full Screen</button>
+  </div>
 
   <div id="qr-modal" class="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-title">
     <div class="qr-box">
@@ -811,6 +860,9 @@
         <button id="qr-viewer-btn" class="remote-card sync-accent" type="button">📱 Guest View QR</button>
         <button id="qr-remote-btn" class="remote-card remote-accent" type="button">📲 Guest Remote QR</button>
         <button id="remote-fs-btn" class="remote-card sync-accent" type="button">⛶ Main Full Screen</button>
+        <button id="remote-fs-minus-btn" class="remote-card" type="button" title="Smaller Full Screen Font (−)">−</button>
+        <button id="remote-fs-plus-btn" class="remote-card" type="button" title="Larger Full Screen Font (+)">+</button>
+        <span id="remote-fs-caution" role="status">⚠ Caution: Main not yet in Full Screen mode</span>
 
         <button id="lock-status-pill" class="lock-pill" type="button" title="Tap to claim or release control">Control: Main Active</button>
       </div>
@@ -867,6 +919,8 @@
       remoteSearchInput: document.getElementById("remote-search-input"),
       remoteSearchBtn: document.getElementById("remote-search-btn"),
       remoteFsBtn: document.getElementById("remote-fs-btn"),
+      remoteFsMinusBtn: document.getElementById("remote-fs-minus-btn"),
+      remoteFsPlusBtn: document.getElementById("remote-fs-plus-btn"),
       fsGestureBanner: document.getElementById("fs-gesture-banner"),
       langSelect: document.getElementById("lang-select"),
       resultsScroll: document.getElementById("results-scroll"),
@@ -875,6 +929,8 @@
       headerArtist: document.getElementById("header-artist"),
       micBtn: document.getElementById("mic-btn"),
       fsBtn: document.getElementById("fs-btn"),
+      fsFontMinusBtn: document.getElementById("fs-font-minus-btn"),
+      fsFontPlusBtn: document.getElementById("fs-font-plus-btn"),
       exitFsBtn: document.getElementById("exit-fs-btn"),
       tvUpBtn: document.getElementById("tv-up-btn"),
       tvDownBtn: document.getElementById("tv-down-btn"),
@@ -917,6 +973,9 @@
     let currentTitle = "";
     let currentArtist = "";
     let activeIndex = 0;
+    let baseFittedFontSize = 18;
+    let manualFontOffset = 0;
+    let remoteFontOffset = 0;
     let lastHandledSearchNonce = 0;
     let lastFsNonce = 0;
     let activeModalUrl = "";
@@ -979,6 +1038,10 @@
       }
     }
 
+    function setMainFullscreenBadge(isFs) {
+      document.body.classList.toggle("main-is-fullscreen", Boolean(isFs));
+    }
+
     // Search Box Lock When Lyrics Are Active
     function syncSearchLockState() {
       const hasActiveSong = lyricLines.length > 0;
@@ -1038,7 +1101,7 @@
       [
         el.resetLineBtn,
         el.tvUpBtn, el.tvDownBtn, el.tvLeftBtn, el.tvRightBtn, el.tvOkBtn, el.tvHomeBtn,
-        el.remoteSearchBtn, el.remoteFsBtn
+        el.remoteSearchBtn, el.remoteFsBtn, el.remoteFsMinusBtn, el.remoteFsPlusBtn
       ].forEach((btn) => {
         if (btn) btn.disabled = !canControl;
       });
@@ -1204,6 +1267,17 @@
       syncChannel?.postMessage({ type: "fullscreen", fullscreenRequest: payload });
     };
 
+    async function nudgeRemoteFontOffset(delta) {
+      const ok = await acquireExclusiveLock();
+      if (!ok || !canThisClientControl()) return;
+      remoteFontOffset = Math.min(16, Math.max(-10, remoteFontOffset + delta));
+      publishRoomPatch({ fontOffset: remoteFontOffset });
+      syncChannel?.postMessage({ type: "fontOffset", fontOffset: remoteFontOffset });
+    }
+
+    el.remoteFsMinusBtn.onclick = () => nudgeRemoteFontOffset(-2);
+    el.remoteFsPlusBtn.onclick = () => nudgeRemoteFontOffset(2);
+
     const pageLoadedAt = Date.now();
     async function handleIncomingFullscreenRequest(req) {
       if (role !== "main" || !req?.active) return;
@@ -1240,6 +1314,17 @@
         triggerRemoteSearch(el.remoteSearchInput.value);
       }
     });
+
+    // Language Auto-Detect for Filipino/Tagalog Lyrics
+    function detectLanguageFromLyrics(lines) {
+      const sample = ` ${normalize(lines.slice(0, 12).join(" "))} `;
+      const tagalogMarkers = [" ang ", " ng ", " sa ", " ko ", " mo ", " kita ", " ikaw ", " ako ", " lang ", " walang ", " tayo ", " mahal "];
+      let score = 0;
+      tagalogMarkers.forEach((w) => {
+        if (sample.includes(w)) score++;
+      });
+      return score >= 2 ? "fil-PH" : "en-US";
+    }
 
     // Multi-Catalog Search & Lyric Fetcher (Main)
     function detectVersionType(title, album) {
@@ -1429,6 +1514,12 @@
       lyricLines = lines;
       activeIndex = 0;
 
+      el.langSelect.value = detectLanguageFromLyrics(lines);
+      if (recognition) {
+        recognition.lang = el.langSelect.value;
+        if (isListening) recognition.stop();
+      }
+
       renderAndAutoFitLyrics();
 
       const updatedAt = Date.now();
@@ -1447,7 +1538,16 @@
 
     // Stage State Sync & Auto-Fit Rendering
     function applySyncedStageState(data) {
-      if (!data || !Array.isArray(data.lines) || !data.lines.length) return;
+      if (!data) return;
+      if (typeof data.isMainFullscreen === "boolean") {
+        setMainFullscreenBadge(data.isMainFullscreen);
+      }
+      if (typeof data.fontOffset === "number" && role === "main") {
+        manualFontOffset = Math.min(16, Math.max(-10, data.fontOffset));
+        if (lyricLines.length) applyManualFontSize();
+      }
+      if (!Array.isArray(data.lines) || !data.lines.length) return;
+
       const songChanged = JSON.stringify(data.lines) !== JSON.stringify(lyricLines);
       currentTitle = data.title || "Untitled";
       currentArtist = data.artist || "";
@@ -1467,7 +1567,7 @@
       }
     }
 
-function handleIncomingSearchRequest(req) {
+    function handleIncomingSearchRequest(req) {
       if (role !== "main" || !req?.query) return;
       const nonce = Number(req.nonce || 0);
       if (nonce > lastHandledSearchNonce) {
@@ -1484,6 +1584,14 @@ function handleIncomingSearchRequest(req) {
         const data = snapshot.val();
         if (!data) return;
 
+        if (typeof data.isMainFullscreen === "boolean") {
+          setMainFullscreenBadge(data.isMainFullscreen);
+        }
+        if (typeof data.fontOffset === "number" && role === "main") {
+          manualFontOffset = Math.min(16, Math.max(-10, data.fontOffset));
+          if (lyricLines.length) applyManualFontSize();
+        }
+
         if (!hasReceivedLiveRoomUpdate) {
           hasReceivedLiveRoomUpdate = true;
           if (role === "main") {
@@ -1494,7 +1602,7 @@ function handleIncomingSearchRequest(req) {
             el.headerTitle.textContent = "Session Flies Lyric Stage";
             el.headerArtist.textContent = "Searches global catalogs + lyric sites & auto-fits to portrait view";
             el.lyricsBox.innerHTML = `<div class="lyric-line active">Tap the search box above to type any song, artist, or lyric line.</div>`;
-            publishRoomPatch({ title: "", artist: "", lines: null, activeIndex: 0 });
+            publishRoomPatch({ title: "", artist: "", lines: null, activeIndex: 0, isMainFullscreen: false });
             freshMainResetDone = true;
             return;
           }
@@ -1507,8 +1615,9 @@ function handleIncomingSearchRequest(req) {
         handleIncomingFullscreenRequest(data.fullscreenRequest);
         applySyncedStageState(data);
       });
-    }          
-        if (syncChannel) {
+    }
+
+    if (syncChannel) {
       syncChannel.onmessage = (event) => {
         const msg = event.data;
         if (!msg) return;
@@ -1518,6 +1627,12 @@ function handleIncomingSearchRequest(req) {
         } else if (msg.type === "lock") applyLockState(msg.lock);
         else if (msg.type === "search") handleIncomingSearchRequest(msg.searchRequest);
         else if (msg.type === "fullscreen") handleIncomingFullscreenRequest(msg.fullscreenRequest);
+        else if (msg.type === "fontOffset" && typeof msg.fontOffset === "number" && role === "main") {
+          manualFontOffset = Math.min(16, Math.max(-10, msg.fontOffset));
+          if (lyricLines.length) applyManualFontSize();
+        } else if (msg.type === "mainFullscreen" && typeof msg.isMainFullscreen === "boolean") {
+          setMainFullscreenBadge(msg.isMainFullscreen);
+        }
       };
     }
 
@@ -1555,7 +1670,6 @@ function handleIncomingSearchRequest(req) {
       return div;
     }
 
-    // 1. PUT getLineCountTargetFont HERE (right above renderAndAutoFitLyrics)
     function getLineCountTargetFont(lineCount, useTwoCols, isPortrait) {
       const effectiveLines = useTwoCols ? Math.ceil(lineCount / 2) : lineCount;
       const heightBoost = isPortrait ? 1.12 : 1.0;
@@ -1570,6 +1684,20 @@ function handleIncomingSearchRequest(req) {
 
       return Math.round(base * heightBoost);
     }
+
+    function applyManualFontSize() {
+      if (!lyricLines.length) return;
+      const finalSize = Math.min(84, Math.max(10, baseFittedFontSize + manualFontOffset));
+      el.lyricsBox.style.fontSize = `${finalSize}px`;
+      if (el.lyricsBox.scrollHeight > el.lyricsBox.clientHeight) {
+        el.lyricsBox.style.justifyContent = "flex-start";
+        el.lyricsBox.style.overflowY = "auto";
+      } else {
+        el.lyricsBox.style.overflowY = "hidden";
+      }
+      centerActiveLyric(true);
+    }
+
     function renderAndAutoFitLyrics() {
       syncSearchLockState();
       el.headerTitle.textContent = currentTitle;
@@ -1585,13 +1713,13 @@ function handleIncomingSearchRequest(req) {
         el.lyricsBox.style.display = "flex";
         el.lyricsBox.style.flexDirection = "column";
         el.lyricsBox.style.justifyContent = "space-between";
-        el.lyricsBox.style.gap = "4px";
+        el.lyricsBox.style.gap = "2px";
         lyricLines.forEach((text, i) => el.lyricsBox.appendChild(createLyricNode(text, i, repeatMap)));
       } else {
         const mid = Math.ceil(lyricLines.length / 2);
         el.lyricsBox.style.display = "grid";
         el.lyricsBox.style.gridTemplateColumns = "minmax(0, 1fr) minmax(0, 1fr)";
-        el.lyricsBox.style.gap = "2px 16px";
+        el.lyricsBox.style.gap = "1px 14px";
         el.lyricsBox.style.alignItems = "stretch";
 
         const leftCol = document.createElement("div");
@@ -1608,7 +1736,7 @@ function handleIncomingSearchRequest(req) {
           if (i < mid) leftCol.appendChild(node);
           else rightCol.appendChild(node);
         });
-        
+
         el.lyricsBox.appendChild(leftCol);
         el.lyricsBox.appendChild(rightCol);
       }
@@ -1634,15 +1762,20 @@ function handleIncomingSearchRequest(req) {
         }
       }
 
-      el.lyricsBox.style.fontSize = `${best}px`;
-
-      if (el.lyricsBox.scrollHeight > el.lyricsBox.clientHeight) {
-        el.lyricsBox.style.justifyContent = "flex-start";
-        el.lyricsBox.style.overflowY = "auto";
-      }
-
+      baseFittedFontSize = best;
+      applyManualFontSize();
       updateHighlight(true);
     }
+
+    el.fsFontPlusBtn.onclick = () => {
+      manualFontOffset = Math.min(16, manualFontOffset + 2);
+      applyManualFontSize();
+    };
+
+    el.fsFontMinusBtn.onclick = () => {
+      manualFontOffset = Math.max(-10, manualFontOffset - 2);
+      applyManualFontSize();
+    };
 
     function centerActiveLyric(instant = false) {
       const activeEl = el.lyricsBox.querySelector(".lyric-line.active");
@@ -1669,7 +1802,6 @@ function handleIncomingSearchRequest(req) {
       syncChannel?.postMessage({ type: "activeIndex", activeIndex });
     }
 
-
     // Fullscreen & Share UI
     async function setFullScreenMode(enable) {
       document.body.classList.toggle("is-fullscreen", enable);
@@ -1680,6 +1812,14 @@ function handleIncomingSearchRequest(req) {
           await document.exitFullscreen();
         }
       } catch (_) {}
+
+      if (role === "main") {
+        const nowFs = Boolean(document.fullscreenElement || enable);
+        setMainFullscreenBadge(nowFs);
+        publishRoomPatch({ isMainFullscreen: nowFs });
+        syncChannel?.postMessage({ type: "mainFullscreen", isMainFullscreen: nowFs });
+      }
+
       if (lyricLines.length) setTimeout(renderAndAutoFitLyrics, 80);
     }
 
@@ -1688,6 +1828,11 @@ function handleIncomingSearchRequest(req) {
     document.addEventListener("fullscreenchange", () => {
       if (!document.fullscreenElement) {
         document.body.classList.remove("is-fullscreen");
+        if (role === "main") {
+          setMainFullscreenBadge(false);
+          publishRoomPatch({ isMainFullscreen: false });
+          syncChannel?.postMessage({ type: "mainFullscreen", isMainFullscreen: false });
+        }
         if (lyricLines.length) setTimeout(renderAndAutoFitLyrics, 80);
       }
     });
