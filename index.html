@@ -347,8 +347,7 @@
 
     #remote-fs-btn,
     #remote-fs-minus-btn,
-    #remote-fs-plus-btn,
-    #remote-fs-caution {
+    #remote-fs-plus-btn {
       display: none;
     }
     body.role-remote #remote-fs-btn {
@@ -362,20 +361,28 @@
       justify-content: center;
       padding: 5px 8px;
     }
-    body.role-remote #remote-fs-caution {
-      display: inline-flex;
-      align-items: center;
-      font-size: 10px;
-      font-weight: 700;
-      color: #92400e;
-      background: #fef3c7;
-      border: 1px solid #f59e0b;
-      border-radius: 8px;
-      padding: 4px 8px;
-      line-height: 1.2;
-    }
-    body.role-remote.main-is-fullscreen #remote-fs-caution {
+
+    /* Remote Popup Toast */
+    .remote-popup-toast {
       display: none;
+      position: fixed;
+      left: 50%;
+      bottom: 20px;
+      transform: translateX(-50%);
+      z-index: 80;
+      background: #0f172a;
+      color: #fef3c7;
+      border: 1.5px solid #f59e0b;
+      border-radius: 12px;
+      padding: 10px 14px;
+      font-size: 12px;
+      font-weight: 800;
+      box-shadow: 0 8px 24px rgba(15, 23, 42, 0.4);
+      max-width: 90vw;
+      text-align: center;
+    }
+    .remote-popup-toast.show {
+      display: block;
     }
 
     .lock-pill {
@@ -570,29 +577,6 @@
     #portrait-stage > * {
       position: relative;
       z-index: 1;
-    }
-
-    .fs-banner {
-      display: none;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 7px 12px;
-      margin-bottom: 6px;
-      border-radius: 10px;
-      border: 1.5px solid #0284c7;
-      background: #e0f2fe;
-      color: #0369a1;
-      font-size: 11.5px;
-      font-weight: 800;
-      cursor: pointer;
-      flex-shrink: 0;
-    }
-    .fs-banner:hover {
-      background: #bae6fd;
-    }
-    body.is-fullscreen .fs-banner {
-      display: none !important;
     }
 
     body.is-fullscreen {
@@ -794,6 +778,8 @@
     <button id="exit-fs-btn" class="fs-exit-card" type="button">✕ Exit Full Screen</button>
   </div>
 
+  <div id="remote-popup-toast" class="remote-popup-toast" role="alert" aria-live="assertive"></div>
+
   <div id="qr-modal" class="qr-modal" role="dialog" aria-modal="true" aria-labelledby="qr-title">
     <div class="qr-box">
       <h3 id="qr-title">Guest QR Code</h3>
@@ -862,7 +848,6 @@
         <button id="remote-fs-btn" class="remote-card sync-accent" type="button">⛶ Main Full Screen</button>
         <button id="remote-fs-minus-btn" class="remote-card" type="button" title="Smaller Full Screen Font (−)">−</button>
         <button id="remote-fs-plus-btn" class="remote-card" type="button" title="Larger Full Screen Font (+)">+</button>
-        <span id="remote-fs-caution" role="status">⚠ Caution: Main not yet in Full Screen mode</span>
 
         <button id="lock-status-pill" class="lock-pill" type="button" title="Tap to claim or release control">Control: Main Active</button>
       </div>
@@ -872,10 +857,6 @@
   </div>
 
   <main id="portrait-stage">
-    <div id="fs-gesture-banner" class="fs-banner" role="button" tabindex="0">
-      ⛶ Remote requested Full Screen — Tap here to enter Full Screen
-    </div>
-
     <div class="song-header">
       <h2 id="header-title">Session Flies Lyric Stage</h2>
       <p id="header-artist">Searches global catalogs + lyric sites &amp; auto-fits to portrait view</p>
@@ -925,7 +906,7 @@
       remoteFsBtn: document.getElementById("remote-fs-btn"),
       remoteFsMinusBtn: document.getElementById("remote-fs-minus-btn"),
       remoteFsPlusBtn: document.getElementById("remote-fs-plus-btn"),
-      fsGestureBanner: document.getElementById("fs-gesture-banner"),
+      remotePopupToast: document.getElementById("remote-popup-toast"),
       langSelect: document.getElementById("lang-select"),
       resultsScroll: document.getElementById("results-scroll"),
       lyricsBox: document.getElementById("lyrics-box"),
@@ -980,8 +961,10 @@
     let baseFittedFontSize = 18;
     let manualFontOffset = 0;
     let remoteFontOffset = 0;
+    let isMainFullscreenActive = false;
     let lastHandledSearchNonce = 0;
     let lastFsNonce = 0;
+    let toastTimer = null;
     let activeModalUrl = "";
     let searchLockedByActiveLyrics = false;
     let hasReceivedLiveRoomUpdate = false;
@@ -1006,6 +989,25 @@
 
     function clampFontOffset(val) {
       return Math.min(MAX_FONT_OFFSET, Math.max(MIN_FONT_OFFSET, Number(val) || 0));
+    }
+
+    function showRemotePopup(message) {
+      if (!el.remotePopupToast) return;
+      el.remotePopupToast.textContent = message;
+      el.remotePopupToast.classList.add("show");
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => {
+        el.remotePopupToast.classList.remove("show");
+      }, 2400);
+    }
+
+    function resetFontOffsets(syncReset = false) {
+      manualFontOffset = 0;
+      remoteFontOffset = 0;
+      if (syncReset && role === "main") {
+        publishRoomPatch({ fontOffset: 0 });
+        syncChannel?.postMessage({ type: "fontOffset", fontOffset: 0 });
+      }
     }
 
     function getRoleShareUrl(targetRole) {
@@ -1046,8 +1048,9 @@
       }
     }
 
-    function setMainFullscreenBadge(isFs) {
-      document.body.classList.toggle("main-is-fullscreen", Boolean(isFs));
+    function setMainFullscreenState(isFs) {
+      isMainFullscreenActive = Boolean(isFs);
+      document.body.classList.toggle("main-is-fullscreen", isMainFullscreenActive);
     }
 
     // Search Box Lock When Lyrics Are Active
@@ -1271,11 +1274,15 @@
       const ok = await acquireExclusiveLock();
       if (!ok || !canThisClientControl()) return;
       const payload = { active: true, nonce: Date.now() };
-      publishRoomPatch({ fullscreenRequest: payload });
+      publishRoomPatch({ fullscreenRequest: payload, isMainFullscreen: true });
       syncChannel?.postMessage({ type: "fullscreen", fullscreenRequest: payload });
     };
 
     async function nudgeRemoteFontOffset(delta) {
+      if (!isMainFullscreenActive) {
+        showRemotePopup("Please activate the full screen first!");
+        return;
+      }
       const ok = await acquireExclusiveLock();
       if (!ok || !canThisClientControl()) return;
       remoteFontOffset = clampFontOffset(remoteFontOffset + delta);
@@ -1292,15 +1299,8 @@
       const nonce = Number(req.nonce || 0);
       if (nonce <= lastFsNonce || nonce < pageLoadedAt) return;
       lastFsNonce = nonce;
-      if (!document.fullscreenElement) {
-        el.fsGestureBanner.style.display = "flex";
-      }
-    }
-
-    el.fsGestureBanner.onclick = async () => {
-      el.fsGestureBanner.style.display = "none";
       await setFullScreenMode(true);
-    };
+    }
 
     async function triggerRemoteSearch(rawQuery) {
       const q = (rawQuery || "").trim();
@@ -1310,8 +1310,10 @@
       }
       const ok = await acquireExclusiveLock();
       if (!ok || !canThisClientControl()) return;
+      remoteFontOffset = 0;
       const payload = { query: q, nonce: Date.now() };
-      publishRoomPatch({ searchRequest: payload });
+      publishRoomPatch({ searchRequest: payload, fontOffset: 0 });
+      syncChannel?.postMessage({ type: "fontOffset", fontOffset: 0 });
       syncChannel?.postMessage({ type: "search", searchRequest: payload });
     }
 
@@ -1521,6 +1523,7 @@
       currentArtist = `${item.artist} • ${item.album} • Source: ${foundSource}`;
       lyricLines = lines;
       activeIndex = 0;
+      resetFontOffsets(false);
 
       el.langSelect.value = detectLanguageFromLyrics(lines);
       if (recognition) {
@@ -1536,11 +1539,12 @@
         artist: currentArtist,
         lines,
         activeIndex: 0,
+        fontOffset: 0,
         updatedAt
       });
       syncChannel?.postMessage({
         type: "stage",
-        stage: { title: currentTitle, artist: currentArtist, lines, activeIndex: 0, updatedAt }
+        stage: { title: currentTitle, artist: currentArtist, lines, activeIndex: 0, fontOffset: 0, updatedAt }
       });
     }
 
@@ -1548,11 +1552,15 @@
     function applySyncedStageState(data) {
       if (!data) return;
       if (typeof data.isMainFullscreen === "boolean") {
-        setMainFullscreenBadge(data.isMainFullscreen);
+        setMainFullscreenState(data.isMainFullscreen);
       }
-      if (typeof data.fontOffset === "number" && role === "main") {
-        manualFontOffset = clampFontOffset(data.fontOffset);
-        if (lyricLines.length) applyManualFontSize();
+      if (typeof data.fontOffset === "number") {
+        const clamped = clampFontOffset(data.fontOffset);
+        remoteFontOffset = clamped;
+        if (role === "main") {
+          manualFontOffset = clamped;
+          if (lyricLines.length) applyManualFontSize();
+        }
       }
       if (!Array.isArray(data.lines) || !data.lines.length) return;
 
@@ -1561,6 +1569,11 @@
       currentArtist = data.artist || "";
       lyricLines = data.lines;
       activeIndex = Math.min(Math.max(data.activeIndex || 0, 0), lyricLines.length - 1);
+
+      if (songChanged) {
+        manualFontOffset = 0;
+        remoteFontOffset = 0;
+      }
 
       if (role === "remote") {
         el.headerTitle.textContent = currentTitle;
@@ -1580,6 +1593,7 @@
       const nonce = Number(req.nonce || 0);
       if (nonce > lastHandledSearchNonce) {
         lastHandledSearchNonce = nonce;
+        resetFontOffsets(true);
         delete el.searchLockBtn.dataset.manualUnlock;
         universalSearch(req.query);
       }
@@ -1593,11 +1607,15 @@
         if (!data) return;
 
         if (typeof data.isMainFullscreen === "boolean") {
-          setMainFullscreenBadge(data.isMainFullscreen);
+          setMainFullscreenState(data.isMainFullscreen);
         }
-        if (typeof data.fontOffset === "number" && role === "main") {
-          manualFontOffset = clampFontOffset(data.fontOffset);
-          if (lyricLines.length) applyManualFontSize();
+        if (typeof data.fontOffset === "number") {
+          const clamped = clampFontOffset(data.fontOffset);
+          remoteFontOffset = clamped;
+          if (role === "main") {
+            manualFontOffset = clamped;
+            if (lyricLines.length) applyManualFontSize();
+          }
         }
 
         if (!hasReceivedLiveRoomUpdate) {
@@ -1607,10 +1625,11 @@
             currentTitle = "";
             currentArtist = "";
             activeIndex = 0;
+            resetFontOffsets(false);
             el.headerTitle.textContent = "Session Flies Lyric Stage";
             el.headerArtist.textContent = "Searches global catalogs + lyric sites & auto-fits to portrait view";
             el.lyricsBox.innerHTML = `<div class="lyric-line active">Tap the search box above to type any song, artist, or lyric line.</div>`;
-            publishRoomPatch({ title: "", artist: "", lines: null, activeIndex: 0, isMainFullscreen: false });
+            publishRoomPatch({ title: "", artist: "", lines: null, activeIndex: 0, fontOffset: 0, isMainFullscreen: false });
             freshMainResetDone = true;
             return;
           }
@@ -1635,11 +1654,15 @@
         } else if (msg.type === "lock") applyLockState(msg.lock);
         else if (msg.type === "search") handleIncomingSearchRequest(msg.searchRequest);
         else if (msg.type === "fullscreen") handleIncomingFullscreenRequest(msg.fullscreenRequest);
-        else if (msg.type === "fontOffset" && typeof msg.fontOffset === "number" && role === "main") {
-          manualFontOffset = clampFontOffset(msg.fontOffset);
-          if (lyricLines.length) applyManualFontSize();
+        else if (msg.type === "fontOffset" && typeof msg.fontOffset === "number") {
+          const clamped = clampFontOffset(msg.fontOffset);
+          remoteFontOffset = clamped;
+          if (role === "main") {
+            manualFontOffset = clamped;
+            if (lyricLines.length) applyManualFontSize();
+          }
         } else if (msg.type === "mainFullscreen" && typeof msg.isMainFullscreen === "boolean") {
-          setMainFullscreenBadge(msg.isMainFullscreen);
+          setMainFullscreenState(msg.isMainFullscreen);
         }
       };
     }
@@ -1823,7 +1846,7 @@
 
       if (role === "main") {
         const nowFs = Boolean(document.fullscreenElement || enable);
-        setMainFullscreenBadge(nowFs);
+        setMainFullscreenState(nowFs);
         publishRoomPatch({ isMainFullscreen: nowFs });
         syncChannel?.postMessage({ type: "mainFullscreen", isMainFullscreen: nowFs });
       }
@@ -1837,7 +1860,7 @@
       if (!document.fullscreenElement) {
         document.body.classList.remove("is-fullscreen");
         if (role === "main") {
-          setMainFullscreenBadge(false);
+          setMainFullscreenState(false);
           publishRoomPatch({ isMainFullscreen: false });
           syncChannel?.postMessage({ type: "mainFullscreen", isMainFullscreen: false });
         }
